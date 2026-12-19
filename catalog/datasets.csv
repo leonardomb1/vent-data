@@ -15,7 +15,7 @@ weather_hourly,environment,Hourly weather history (ERA5),Open-Meteo free API,htt
 weather_daily,environment,Daily weather history (ERA5),Open-Meteo free API,https://archive-api.open-meteo.com,free tier non-commercial (data CC BY 4.0),no,daily,live,paid Open-Meteo plan or Copernicus CDS direct before selling
 air_hourly,environment,Hourly air quality,Open-Meteo free API,https://air-quality-api.open-meteo.com,free tier non-commercial (data CC BY 4.0),no,hourly,live,paid plan or OpenAQ (CC BY 4.0) before selling
 crypto,finance_global,Crypto prices,CoinGecko free API,https://api.coingecko.com,free plan restricts redistribution,no,10 min,live,being replaced by crypto_exchange; CoinGecko free plan forbids redistribution
-cvm_fund_quotes,finance_br,Investment fund daily quotas and AUM,CVM,https://dados.cvm.gov.br,Brazilian federal open data (ODbL per dataset),attribution,daily,planned,wave 1
+cvm_fund_quotes,finance_br,Investment fund daily quotas and AUM,CVM,https://dados.cvm.gov.br,Brazilian federal open data (ODbL per dataset),attribution,twice daily,live,from 2023-12 (CVM 175 layout); older months need the old column names
 cvm_fund_registry,finance_br,Investment fund registry,CVM,https://dados.cvm.gov.br,Brazilian federal open data (ODbL per dataset),attribution,daily,planned,wave 1
 cvm_company_financials,finance_br,Listed company financial statements (DFP/ITR),CVM,https://dados.cvm.gov.br,Brazilian federal open data (ODbL per dataset),attribution,weekly,planned,wave 1
 cnpj_companies,companies_br,Company registry (CNPJ) without personal data,Receita Federal,https://dados.gov.br,Brazilian federal open data (attribution),attribution,monthly,planned,wave 1; drop partner names (LGPD)
