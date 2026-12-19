@@ -63,6 +63,12 @@
   ]
  },
  {
+  "job": "load_cvm_fund_registry",
+  "pipeline": "cvm_fund_registry",
+  "summary": "CVM fund registry (CVM 175): funds, managers, classes, providers, subclasses (replace; Delta keeps history).",
+  "schedule": "0 10 6 * * *"
+ },
+ {
   "job": "load_tesouro",
   "pipeline": "tesouro",
   "summary": "Tesouro Direto bond rates and prices since 2002 (replace).",

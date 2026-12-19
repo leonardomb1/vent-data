@@ -3,7 +3,8 @@
 -- each of the last `months` months (the month in progress counts as one),
 -- merged by fund, subclass and day, so a day CVM republishes is replaced. Files
 -- from December 2023 on use the CVM 175 column names (CNPJ_FUNDO_CLASSE,
--- ID_SUBCLASSE); a fund without subclasses has subclass ''. A file may repeat
+-- ID_SUBCLASSE); a CNPJ is kept as its 14 digits, as the registry and every
+-- other table keep it, and a fund without subclasses has subclass ''. A file may repeat
 -- a line word for word, which counts once. While funds moved to CVM 175 a fund
 -- may be listed under the old type FI and its new class type the same day with
 -- the same figures: the new type is kept. On the rare day a file holds two
@@ -21,7 +22,7 @@ FOR EACH ROW OF (
 ) AS (ym)
   SEQUENTIAL ON ERROR CONTINUE
   LOAD INTO 's3://vent-data/lake/cvm_fund_quotes/' WITH (format = 'delta') UPSERT ON (cnpj, subclass, date) AS
-  SELECT CNPJ_FUNDO_CLASSE AS cnpj,
+  SELECT translate(CNPJ_FUNDO_CLASSE, './-', '') AS cnpj,
          COALESCE(ID_SUBCLASSE, '') AS subclass,
          CAST(DT_COMPTC AS DATE) AS date,
          TP_FUNDO_CLASSE AS fund_type,

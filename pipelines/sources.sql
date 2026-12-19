@@ -10,6 +10,11 @@ WITH t AS (
   UNION ALL SELECT 'focus', count(*), max(fetched_at), CAST(max(date) AS VARCHAR) FROM 's3://vent-data/serve/focus.parquet'
   UNION ALL SELECT 'ptax', count(*), max(fetched_at), CAST(max(date) AS VARCHAR) FROM 's3://vent-data/serve/ptax.parquet'
   UNION ALL SELECT 'cvm_fund_quotes', count(*), max(fetched_at), CAST(max(date) AS VARCHAR) FROM 's3://vent-data/serve/cvm_fund_quotes.parquet'
+  UNION ALL SELECT 'cvm_funds', count(*), max(fetched_at), CAST(max(fetched_at) AS VARCHAR) FROM 's3://vent-data/serve/cvm_funds.parquet'
+  UNION ALL SELECT 'cvm_fund_managers', count(*), max(fetched_at), CAST(max(fetched_at) AS VARCHAR) FROM 's3://vent-data/serve/cvm_fund_managers.parquet'
+  UNION ALL SELECT 'cvm_fund_classes', count(*), max(fetched_at), CAST(max(fetched_at) AS VARCHAR) FROM 's3://vent-data/serve/cvm_fund_classes.parquet'
+  UNION ALL SELECT 'cvm_fund_class_providers', count(*), max(fetched_at), CAST(max(fetched_at) AS VARCHAR) FROM 's3://vent-data/serve/cvm_fund_class_providers.parquet'
+  UNION ALL SELECT 'cvm_fund_subclasses', count(*), max(fetched_at), CAST(max(fetched_at) AS VARCHAR) FROM 's3://vent-data/serve/cvm_fund_subclasses.parquet'
   UNION ALL SELECT 'tesouro', count(*), max(fetched_at), CAST(max(date) AS VARCHAR) FROM 's3://vent-data/serve/tesouro.parquet'
   UNION ALL SELECT 'ons_load', count(*), max(fetched_at), CAST(max(date) AS VARCHAR) FROM 's3://vent-data/serve/ons_load.parquet'
   UNION ALL SELECT 'ons_reservoirs', count(*), max(fetched_at), CAST(max(date) AS VARCHAR) FROM 's3://vent-data/serve/ons_reservoirs.parquet'
@@ -29,6 +34,11 @@ meta AS (
     ('focus', 'brazil/expectations', 'Banco Central do Brasil, Focus (Olinda)', 'open data', 'daily'),
     ('ptax', 'brazil/fx', 'Banco Central do Brasil, PTAX (Olinda)', 'open data', 'business days'),
     ('cvm_fund_quotes', 'brazil/funds', 'CVM, Informe Diário de fundos', 'ODbL', 'twice daily'),
+    ('cvm_funds', 'brazil/funds', 'CVM, registro de fundos (CVM 175)', 'ODbL', 'daily'),
+    ('cvm_fund_managers', 'brazil/funds', 'CVM, registro de fundos (CVM 175)', 'ODbL', 'daily'),
+    ('cvm_fund_classes', 'brazil/funds', 'CVM, registro de fundos (CVM 175)', 'ODbL', 'daily'),
+    ('cvm_fund_class_providers', 'brazil/funds', 'CVM, registro de fundos (CVM 175)', 'ODbL', 'daily'),
+    ('cvm_fund_subclasses', 'brazil/funds', 'CVM, registro de fundos (CVM 175)', 'ODbL', 'daily'),
     ('tesouro', 'brazil/bonds', 'Tesouro Nacional, Tesouro Transparente', 'open data', 'daily'),
     ('ons_load', 'energy/*', 'ONS, Operador Nacional do Sistema Elétrico', 'CC BY 4.0', 'twice a day'),
     ('ons_reservoirs', 'energy/reservoirs', 'ONS, Operador Nacional do Sistema Elétrico', 'CC BY 4.0', 'twice a day'),

@@ -7,6 +7,11 @@ LOAD INTO 's3://vent-data/serve/bcb_sgs.parquet' REPLACE AS SELECT * FROM 's3://
 LOAD INTO 's3://vent-data/serve/focus.parquet' REPLACE AS SELECT * FROM 's3://vent-data/lake/focus/';
 LOAD INTO 's3://vent-data/serve/ptax.parquet' REPLACE AS SELECT * FROM 's3://vent-data/lake/ptax/';
 LOAD INTO 's3://vent-data/serve/cvm_fund_quotes.parquet' REPLACE AS SELECT * FROM 's3://vent-data/lake/cvm_fund_quotes/';
+LOAD INTO 's3://vent-data/serve/cvm_funds.parquet' REPLACE AS SELECT * FROM 's3://vent-data/lake/cvm_funds/';
+LOAD INTO 's3://vent-data/serve/cvm_fund_managers.parquet' REPLACE AS SELECT * FROM 's3://vent-data/lake/cvm_fund_managers/';
+LOAD INTO 's3://vent-data/serve/cvm_fund_classes.parquet' REPLACE AS SELECT * FROM 's3://vent-data/lake/cvm_fund_classes/';
+LOAD INTO 's3://vent-data/serve/cvm_fund_class_providers.parquet' REPLACE AS SELECT * FROM 's3://vent-data/lake/cvm_fund_class_providers/';
+LOAD INTO 's3://vent-data/serve/cvm_fund_subclasses.parquet' REPLACE AS SELECT * FROM 's3://vent-data/lake/cvm_fund_subclasses/';
 LOAD INTO 's3://vent-data/serve/tesouro.parquet' REPLACE AS SELECT * FROM 's3://vent-data/lake/tesouro/';
 LOAD INTO 's3://vent-data/serve/ons_load.parquet' REPLACE AS SELECT * FROM 's3://vent-data/lake/ons_load/';
 LOAD INTO 's3://vent-data/serve/ons_reservoirs.parquet' REPLACE AS SELECT * FROM 's3://vent-data/lake/ons_reservoirs/';
