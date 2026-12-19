@@ -8,6 +8,7 @@ LOAD INTO 's3://vent-data/serve/sources.parquet' REPLACE AS
 WITH t AS (
   SELECT 'bcb_sgs' AS tbl, count(*) AS n, max(fetched_at) AS fetched, CAST(max(date) AS VARCHAR) AS latest FROM 's3://vent-data/serve/bcb_sgs.parquet' WHERE date <= current_date
   UNION ALL SELECT 'focus', count(*), max(fetched_at), CAST(max(date) AS VARCHAR) FROM 's3://vent-data/serve/focus.parquet'
+  UNION ALL SELECT 'ptax', count(*), max(fetched_at), CAST(max(date) AS VARCHAR) FROM 's3://vent-data/serve/ptax.parquet'
   UNION ALL SELECT 'tesouro', count(*), max(fetched_at), CAST(max(date) AS VARCHAR) FROM 's3://vent-data/serve/tesouro.parquet'
   UNION ALL SELECT 'ons_load', count(*), max(fetched_at), CAST(max(date) AS VARCHAR) FROM 's3://vent-data/serve/ons_load.parquet'
   UNION ALL SELECT 'ons_reservoirs', count(*), max(fetched_at), CAST(max(date) AS VARCHAR) FROM 's3://vent-data/serve/ons_reservoirs.parquet'
@@ -25,6 +26,7 @@ meta AS (
   SELECT * FROM (VALUES
     ('bcb_sgs', 'brazil/*', 'Banco Central do Brasil, SGS', 'open data', '3 times a day'),
     ('focus', 'brazil/expectations', 'Banco Central do Brasil, Focus (Olinda)', 'open data', 'daily'),
+    ('ptax', 'brazil/fx', 'Banco Central do Brasil, PTAX (Olinda)', 'open data', 'business days'),
     ('tesouro', 'brazil/bonds', 'Tesouro Nacional, Tesouro Transparente', 'open data', 'daily'),
     ('ons_load', 'energy/*', 'ONS, Operador Nacional do Sistema Elétrico', 'CC BY 4.0', 'twice a day'),
     ('ons_reservoirs', 'energy/reservoirs', 'ONS, Operador Nacional do Sistema Elétrico', 'CC BY 4.0', 'twice a day'),

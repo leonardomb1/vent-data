@@ -1,0 +1,9 @@
+// f/data/load_fires: INPE fire hotspots of one day (merge).
+// The SQL is a copy of ~/remote/vent-data/pipelines/fires.sql; change it there, run windmill/gen.py and redeploy.
+import { runPipeline } from "/f/data/basalt.ts";
+
+const SQL = "-- INPE fire hotspots across Brazil detected on one day (yesterday by default,\n-- UTC), merged by hotspot id. Numbers are read as fires_month.sql reads them\n-- (text, empty as NULL, through DOUBLE). Data from INPE's Programa Queimadas.\n\n-- The day, as YYYYMMDD; empty for yesterday.\nPARAM day STRING DEFAULT '';\n\nLET d = CASE WHEN $day = '' THEN strftime(current_date - INTERVAL 1 DAY, '%Y%m%d') ELSE $day END;\n\nLOAD INTO 's3://vent-data/lake/fires/' WITH (format = 'delta') UPSERT ON (id) AS\nSELECT id,\n       CAST(data_hora_gmt AS TIMESTAMP) AS time,\n       CAST(trim(CAST(lat AS VARCHAR)) AS DOUBLE) AS lat,\n       CAST(trim(CAST(lon AS VARCHAR)) AS DOUBLE) AS lon,\n       satelite AS satellite,\n       municipio AS municipality,\n       estado AS state,\n       bioma AS biome,\n       CAST(CAST(NULLIF(trim(CAST(numero_dias_sem_chuva AS VARCHAR)), '') AS DOUBLE) AS INT) AS days_without_rain,\n       CAST(NULLIF(trim(CAST(precipitacao AS VARCHAR)), '') AS DOUBLE) AS precipitation_mm,\n       CAST(NULLIF(trim(CAST(risco_fogo AS VARCHAR)), '') AS DOUBLE) AS fire_risk,\n       CAST(NULLIF(trim(CAST(frp AS VARCHAR)), '') AS DOUBLE) AS frp_mw,\n       now() AS fetched_at\nFROM 'https://dataserver-coids.inpe.br/queimadas/queimadas/focos/csv/diario/Brasil/focos_diario_br_${d}.csv';\n\n-- The serving snapshot vent reads: one Parquet file a table, rewritten whole\n-- after the merge (an R2 object is replaced at once, so a reader sees the old\n-- file or the new one).\nLOAD INTO 's3://vent-data/serve/fires.parquet' REPLACE AS SELECT * FROM 's3://vent-data/lake/fires/';\n";
+
+export async function main(day: string = "") {
+  return await runPipeline("fires", SQL, { day });
+}

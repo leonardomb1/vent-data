@@ -1,0 +1,9 @@
+// f/data/load_bcb_series: Banco Central SGS series list (code, name, unit, frequency).
+// The SQL is a copy of ~/remote/vent-data/pipelines/bcb_series.sql; change it there, run windmill/gen.py and redeploy.
+import { runPipeline } from "/f/data/basalt.ts";
+
+const SQL = "-- The Banco Central SGS series the API carries: code, name, unit and frequency.\n-- bcb_sgs.sql fetches every series listed here.\n\nLOAD INTO 's3://vent-data/lake/bcb_series/' WITH (format = 'delta') REPLACE AS\nSELECT code, name, unit, frequency, topic\nFROM (VALUES\n  (432, 'Selic target (Copom)', '% a year', 'daily', 'rates'),\n  (1178, 'Selic, annualized (252 days)', '% a year', 'daily', 'rates'),\n  (11, 'Selic, daily', '% a day', 'daily', 'rates'),\n  (4389, 'CDI, annualized (252 days)', '% a year', 'daily', 'rates'),\n  (12, 'CDI, daily', '% a day', 'daily', 'rates'),\n  (433, 'IPCA inflation, month', '%', 'monthly', 'inflation'),\n  (13522, 'IPCA inflation, 12 months', '%', 'monthly', 'inflation'),\n  (189, 'IGP-M inflation, month', '%', 'monthly', 'inflation'),\n  (1, 'US dollar (PTAX, sell)', 'BRL', 'daily', 'fx'),\n  (21619, 'Euro (PTAX, sell)', 'BRL', 'daily', 'fx'),\n  (21623, 'Pound sterling (PTAX, sell)', 'BRL', 'daily', 'fx'),\n  (24364, 'IBC-Br economic activity, seasonally adjusted', 'index', 'monthly', 'activity'),\n  (24369, 'Unemployment rate (PNAD Contínua)', '%', 'monthly', 'activity')\n) AS s(code, name, unit, frequency, topic);\n\n-- The serving snapshot vent reads: one Parquet file a table, rewritten whole\n-- after the merge (an R2 object is replaced at once, so a reader sees the old\n-- file or the new one).\nLOAD INTO 's3://vent-data/serve/bcb_series.parquet' REPLACE AS SELECT * FROM 's3://vent-data/lake/bcb_series/';\n";
+
+export async function main() {
+  return await runPipeline("bcb_series", SQL, {});
+}

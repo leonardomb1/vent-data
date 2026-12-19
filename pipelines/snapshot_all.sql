@@ -5,6 +5,7 @@ LOAD INTO 's3://vent-data/serve/capitals.parquet' REPLACE AS SELECT * FROM 's3:/
 LOAD INTO 's3://vent-data/serve/bcb_series.parquet' REPLACE AS SELECT * FROM 's3://vent-data/lake/bcb_series/';
 LOAD INTO 's3://vent-data/serve/bcb_sgs.parquet' REPLACE AS SELECT * FROM 's3://vent-data/lake/bcb_sgs/';
 LOAD INTO 's3://vent-data/serve/focus.parquet' REPLACE AS SELECT * FROM 's3://vent-data/lake/focus/';
+LOAD INTO 's3://vent-data/serve/ptax.parquet' REPLACE AS SELECT * FROM 's3://vent-data/lake/ptax/';
 LOAD INTO 's3://vent-data/serve/tesouro.parquet' REPLACE AS SELECT * FROM 's3://vent-data/lake/tesouro/';
 LOAD INTO 's3://vent-data/serve/ons_load.parquet' REPLACE AS SELECT * FROM 's3://vent-data/lake/ons_load/';
 LOAD INTO 's3://vent-data/serve/ons_reservoirs.parquet' REPLACE AS SELECT * FROM 's3://vent-data/lake/ons_reservoirs/';
