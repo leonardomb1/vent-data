@@ -1,0 +1,33 @@
+name,domain,title,source,source_url,license,commercial,refresh,status,notes
+bcb_sgs,finance_br,Banco Central SGS time series (Selic; IPCA; FX; credit),Banco Central do Brasil,https://api.bcb.gov.br,Brazilian federal open data (attribution),attribution,daily,live,
+bcb_series,finance_br,Catalogue of the SGS series kept,Banco Central do Brasil,https://api.bcb.gov.br,Brazilian federal open data (attribution),attribution,on change,live,
+focus,finance_br,Focus market expectations,Banco Central do Brasil,https://olinda.bcb.gov.br,Brazilian federal open data (attribution),attribution,daily,live,
+tesouro,finance_br,Tesouro Direto prices and rates,Tesouro Nacional,https://www.tesourotransparente.gov.br,Brazilian federal open data (attribution),attribution,daily,live,
+ons_load,energy_br,ONS electricity load,ONS,https://ons-aws-prod-opendata.s3.amazonaws.com,ONS open data (attribution),check,daily,live,confirm ONS terms for resale
+ons_reservoirs,energy_br,ONS reservoir levels,ONS,https://ons-aws-prod-opendata.s3.amazonaws.com,ONS open data (attribution),check,daily,live,confirm ONS terms for resale
+ons_balance,energy_br,ONS energy balance,ONS,https://ons-aws-prod-opendata.s3.amazonaws.com,ONS open data (attribution),check,daily,live,confirm ONS terms for resale
+fires,environment,Active fire detections (Brazil),INPE,https://dataserver-coids.inpe.br,Brazilian federal open data (attribution),attribution,2x daily,live,
+quakes,environment,Earthquakes worldwide,USGS,https://earthquake.usgs.gov,US public domain,yes,5 min,live,
+wikipedia_top,attention,Wikipedia most viewed articles,Wikimedia,https://wikimedia.org,CC0,yes,daily,live,
+holidays,reference,Brazilian national holidays,BrasilAPI (unofficial proxy),https://brasilapi.com.br,unclear (proxy),check,monthly,live,replace with an official source
+capitals,reference,Brazilian state capitals,BrasilAPI (unofficial proxy),https://brasilapi.com.br,unclear (proxy),check,static,live,replace with IBGE localidades
+weather_now,environment,Current weather in the capitals,Open-Meteo free API,https://api.open-meteo.com,free tier non-commercial (data CC BY 4.0),no,hourly,live,paid Open-Meteo plan or INMET/ERA5 direct before selling
+weather_hourly,environment,Hourly weather history (ERA5),Open-Meteo free API,https://archive-api.open-meteo.com,free tier non-commercial (data CC BY 4.0),no,hourly,live,paid Open-Meteo plan or Copernicus CDS direct before selling
+weather_daily,environment,Daily weather history (ERA5),Open-Meteo free API,https://archive-api.open-meteo.com,free tier non-commercial (data CC BY 4.0),no,daily,live,paid Open-Meteo plan or Copernicus CDS direct before selling
+air_hourly,environment,Hourly air quality,Open-Meteo free API,https://air-quality-api.open-meteo.com,free tier non-commercial (data CC BY 4.0),no,hourly,live,paid plan or OpenAQ (CC BY 4.0) before selling
+crypto,finance_global,Crypto prices,CoinGecko free API,https://api.coingecko.com,free plan restricts redistribution,no,10 min,live,paid plan or exchange data with resale terms before selling
+cvm_fund_quotes,finance_br,Investment fund daily quotas and AUM,CVM,https://dados.cvm.gov.br,Brazilian federal open data (ODbL per dataset),attribution,daily,planned,wave 1
+cvm_fund_registry,finance_br,Investment fund registry,CVM,https://dados.cvm.gov.br,Brazilian federal open data (ODbL per dataset),attribution,daily,planned,wave 1
+cvm_company_financials,finance_br,Listed company financial statements (DFP/ITR),CVM,https://dados.cvm.gov.br,Brazilian federal open data (ODbL per dataset),attribution,weekly,planned,wave 1
+cnpj_companies,companies_br,Company registry (CNPJ) without personal data,Receita Federal,https://dados.gov.br,Brazilian federal open data (attribution),attribution,monthly,planned,wave 1; drop partner names (LGPD)
+pncp_contracts,government_br,Public procurement notices and contracts,PNCP,https://pncp.gov.br/api/consulta,Brazilian federal open data (attribution),attribution,daily,planned,wave 1
+anp_fuel_prices,energy_br,Fuel prices by station,ANP,https://dados.gov.br,Brazilian federal open data (attribution),attribution,weekly,planned,wave 1
+ibge_sidra,economy_br,IBGE indicators (IPCA by item; PNAD; GDP),IBGE,https://servicodados.ibge.gov.br,Brazilian federal open data (attribution),attribution,monthly,planned,wave 2
+caged,economy_br,Formal employment flows (Novo CAGED),MTE/PDET,ftp://ftp.mtps.gov.br,Brazilian federal open data (attribution),attribution,monthly,planned,wave 2
+ccee_pld,energy_br,Hourly electricity spot price (PLD),CCEE,https://dadosabertos.ccee.org.br,CCEE open data,check,daily,planned,wave 2; confirm terms
+comex_trade,trade_br,Exports and imports by product and country,MDIC Comex Stat,https://api-comexstat.mdic.gov.br,unclear (site CC BY-ND 3.0),check,monthly,planned,wave 2; confirm licence for the statistics
+sec_company_facts,finance_global,US listed company financials (XBRL),SEC EDGAR,https://data.sec.gov,US public domain,yes,daily,planned,wave 2
+us_treasury_yields,finance_global,US Treasury yield curve,US Treasury,https://home.treasury.gov,US public domain,yes,daily,planned,wave 2
+ecb_fx,finance_global,ECB euro reference FX rates,ECB,https://data-api.ecb.europa.eu,ECB reuse policy (attribution),attribution,daily,planned,wave 2
+worldbank_wdi,economy_global,World Development Indicators,World Bank,https://api.worldbank.org,CC BY 4.0,attribution,monthly,planned,wave 2
+openaq,environment,Air quality measurements,OpenAQ,https://api.openaq.org,CC BY 4.0,attribution,hourly,planned,wave 2; replaces air_hourly

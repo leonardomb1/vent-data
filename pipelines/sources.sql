@@ -1,0 +1,47 @@
+-- The summary sources/ serves: each serving snapshot's rows, last refresh and
+-- how far its data reaches, with who publishes it and under what terms,
+-- rewritten whole every 10 minutes, so the endpoint reads one small file
+-- instead of every table. `summarized_at` says when this ran: a summary long
+-- past it means this job is failing.
+
+LOAD INTO 's3://vent-data/serve/sources.parquet' REPLACE AS
+WITH t AS (
+  SELECT 'bcb_sgs' AS tbl, count(*) AS n, max(fetched_at) AS fetched, CAST(max(date) AS VARCHAR) AS latest FROM 's3://vent-data/serve/bcb_sgs.parquet' WHERE date <= current_date
+  UNION ALL SELECT 'focus', count(*), max(fetched_at), CAST(max(date) AS VARCHAR) FROM 's3://vent-data/serve/focus.parquet'
+  UNION ALL SELECT 'tesouro', count(*), max(fetched_at), CAST(max(date) AS VARCHAR) FROM 's3://vent-data/serve/tesouro.parquet'
+  UNION ALL SELECT 'ons_load', count(*), max(fetched_at), CAST(max(date) AS VARCHAR) FROM 's3://vent-data/serve/ons_load.parquet'
+  UNION ALL SELECT 'ons_reservoirs', count(*), max(fetched_at), CAST(max(date) AS VARCHAR) FROM 's3://vent-data/serve/ons_reservoirs.parquet'
+  UNION ALL SELECT 'ons_balance', count(*), max(fetched_at), CAST(max(time) AS VARCHAR) FROM 's3://vent-data/serve/ons_balance.parquet'
+  UNION ALL SELECT 'fires', count(*), max(fetched_at), CAST(max(time) AS VARCHAR) FROM 's3://vent-data/serve/fires.parquet'
+  UNION ALL SELECT 'quakes', count(*), max(fetched_at), CAST(max(time) AS VARCHAR) FROM 's3://vent-data/serve/quakes.parquet'
+  UNION ALL SELECT 'weather_now', count(*), max(fetched_at), CAST(max(time) AS VARCHAR) FROM 's3://vent-data/serve/weather_now.parquet'
+  UNION ALL SELECT 'weather_hourly', count(*), max(fetched_at), CAST(max(time) AS VARCHAR) FROM 's3://vent-data/serve/weather_hourly.parquet'
+  UNION ALL SELECT 'weather_daily', count(*), max(fetched_at), CAST(max(date) AS VARCHAR) FROM 's3://vent-data/serve/weather_daily.parquet'
+  UNION ALL SELECT 'air_hourly', count(*), max(fetched_at), CAST(max(time) AS VARCHAR) FROM 's3://vent-data/serve/air_hourly.parquet'
+  UNION ALL SELECT 'crypto', count(*), max(fetched_at), CAST(max(time) AS VARCHAR) FROM 's3://vent-data/serve/crypto.parquet'
+  UNION ALL SELECT 'wikipedia_top', count(*), max(fetched_at), CAST(max(day) AS VARCHAR) FROM 's3://vent-data/serve/wikipedia_top.parquet'
+  UNION ALL SELECT 'holidays', count(*), max(fetched_at), CAST(max(date) AS VARCHAR) FROM 's3://vent-data/serve/holidays.parquet'
+),
+meta AS (
+  SELECT * FROM (VALUES
+    ('bcb_sgs', 'brazil/*', 'Banco Central do Brasil, SGS', 'open data', '3 times a day'),
+    ('focus', 'brazil/expectations', 'Banco Central do Brasil, Focus (Olinda)', 'open data', 'daily'),
+    ('tesouro', 'brazil/bonds', 'Tesouro Nacional, Tesouro Transparente', 'open data', 'daily'),
+    ('ons_load', 'energy/*', 'ONS, Operador Nacional do Sistema Elétrico', 'CC BY 4.0', 'twice a day'),
+    ('ons_reservoirs', 'energy/reservoirs', 'ONS, Operador Nacional do Sistema Elétrico', 'CC BY 4.0', 'twice a day'),
+    ('ons_balance', 'energy/mix', 'ONS, Operador Nacional do Sistema Elétrico', 'CC BY 4.0', 'twice a day'),
+    ('fires', 'fires/*', 'INPE, Programa Queimadas', 'open data', 'twice a day'),
+    ('quakes', 'quakes/*', 'U.S. Geological Survey', 'public domain', 'every 5 minutes'),
+    ('weather_now', 'weather/now', 'Open-Meteo', 'CC BY 4.0', 'hourly'),
+    ('weather_hourly', 'weather/forecast', 'Open-Meteo', 'CC BY 4.0', 'hourly'),
+    ('weather_daily', 'weather/history, energy/heat*', 'Open-Meteo (ERA5)', 'CC BY 4.0', 'daily'),
+    ('air_hourly', 'air/now', 'Open-Meteo (CAMS)', 'CC BY 4.0', 'hourly'),
+    ('crypto', 'markets/*', 'CoinGecko', 'attribution required', 'every 10 minutes'),
+    ('wikipedia_top', 'wiki/*', 'Wikimedia Foundation, pageviews API', 'CC0', 'daily'),
+    ('holidays', 'calendar/holidays', 'BrasilAPI', 'open data', 'monthly')
+  ) AS m(tbl, endpoints, publisher, terms, refresh)
+)
+SELECT t.tbl AS table_name, m.endpoints, t.n AS rows, t.latest AS data_reaches,
+       t.fetched AS last_refresh_utc, m.refresh AS expected_refresh, m.publisher, m.terms,
+       now() AS summarized_at
+FROM t JOIN meta m ON m.tbl = t.tbl;
