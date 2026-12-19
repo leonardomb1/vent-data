@@ -17,4 +17,3 @@ LOAD INTO 's3://vent-data/serve/weather_daily.parquet' REPLACE AS SELECT * FROM 
 LOAD INTO 's3://vent-data/serve/air_hourly.parquet' REPLACE AS SELECT * FROM 's3://vent-data/lake/air_hourly/';
 LOAD INTO 's3://vent-data/serve/crypto.parquet' REPLACE AS SELECT * FROM 's3://vent-data/lake/crypto/';
 LOAD INTO 's3://vent-data/serve/holidays.parquet' REPLACE AS SELECT * FROM 's3://vent-data/lake/holidays/';
-LOAD INTO 's3://vent-data/serve/wikipedia_top.parquet' REPLACE AS SELECT * FROM 's3://vent-data/lake/wikipedia_top/';

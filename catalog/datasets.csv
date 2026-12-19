@@ -8,14 +8,13 @@ ons_reservoirs,energy_br,ONS reservoir levels,ONS,https://ons-aws-prod-opendata.
 ons_balance,energy_br,ONS energy balance,ONS,https://ons-aws-prod-opendata.s3.amazonaws.com,ONS open data (attribution),check,daily,live,confirm ONS terms for resale
 fires,environment,Active fire detections (Brazil),INPE,https://dataserver-coids.inpe.br,Brazilian federal open data (attribution),attribution,2x daily,live,
 quakes,environment,Earthquakes worldwide,USGS,https://earthquake.usgs.gov,US public domain,yes,5 min,live,
-wikipedia_top,attention,Wikipedia most viewed articles,Wikimedia,https://wikimedia.org,CC0,yes,daily,live,
 holidays,reference,Brazilian national holidays,BrasilAPI (unofficial proxy),https://brasilapi.com.br,unclear (proxy),check,monthly,live,replace with an official source
 capitals,reference,Brazilian state capitals,BrasilAPI (unofficial proxy),https://brasilapi.com.br,unclear (proxy),check,static,live,replace with IBGE localidades
 weather_now,environment,Current weather in the capitals,Open-Meteo free API,https://api.open-meteo.com,free tier non-commercial (data CC BY 4.0),no,hourly,live,paid Open-Meteo plan or INMET/ERA5 direct before selling
 weather_hourly,environment,Hourly weather history (ERA5),Open-Meteo free API,https://archive-api.open-meteo.com,free tier non-commercial (data CC BY 4.0),no,hourly,live,paid Open-Meteo plan or Copernicus CDS direct before selling
 weather_daily,environment,Daily weather history (ERA5),Open-Meteo free API,https://archive-api.open-meteo.com,free tier non-commercial (data CC BY 4.0),no,daily,live,paid Open-Meteo plan or Copernicus CDS direct before selling
 air_hourly,environment,Hourly air quality,Open-Meteo free API,https://air-quality-api.open-meteo.com,free tier non-commercial (data CC BY 4.0),no,hourly,live,paid plan or OpenAQ (CC BY 4.0) before selling
-crypto,finance_global,Crypto prices,CoinGecko free API,https://api.coingecko.com,free plan restricts redistribution,no,10 min,live,paid plan or exchange data with resale terms before selling
+crypto,finance_global,Crypto prices,CoinGecko free API,https://api.coingecko.com,free plan restricts redistribution,no,10 min,live,being replaced by crypto_exchange; CoinGecko free plan forbids redistribution
 cvm_fund_quotes,finance_br,Investment fund daily quotas and AUM,CVM,https://dados.cvm.gov.br,Brazilian federal open data (ODbL per dataset),attribution,daily,planned,wave 1
 cvm_fund_registry,finance_br,Investment fund registry,CVM,https://dados.cvm.gov.br,Brazilian federal open data (ODbL per dataset),attribution,daily,planned,wave 1
 cvm_company_financials,finance_br,Listed company financial statements (DFP/ITR),CVM,https://dados.cvm.gov.br,Brazilian federal open data (ODbL per dataset),attribution,weekly,planned,wave 1
@@ -31,3 +30,31 @@ us_treasury_yields,finance_global,US Treasury yield curve,US Treasury,https://ho
 ecb_fx,finance_global,ECB euro reference FX rates,ECB,https://data-api.ecb.europa.eu,ECB reuse policy (attribution),attribution,daily,planned,wave 2
 worldbank_wdi,economy_global,World Development Indicators,World Bank,https://api.worldbank.org,CC BY 4.0,attribution,monthly,planned,wave 2
 openaq,environment,Air quality measurements,OpenAQ,https://api.openaq.org,CC BY 4.0,attribution,hourly,planned,wave 2; replaces air_hourly
+ptax,finance_br,Official daily FX rates (PTAX),Banco Central do Brasil,https://olinda.bcb.gov.br,Brazilian federal open data (attribution),attribution,daily,live,all bulletins of 10 currencies; backfilled from 2025-11-14
+ibge_localidades,reference,States and municipalities with IBGE codes,IBGE,https://servicodados.ibge.gov.br,Brazilian federal open data (attribution),attribution,yearly,planned,wave 1; replaces capitals
+rais,economy_br,Formal employment stock (RAIS),MTE/PDET,ftp://ftp.mtps.gov.br,Brazilian federal open data (attribution),attribution,yearly,planned,wave 2
+siconfi,government_br,Public finances of states and municipalities,Tesouro Nacional SICONFI,https://apidatalake.tesouro.gov.br,Brazilian federal open data (attribution),attribution,monthly,planned,wave 2
+transparencia,government_br,Federal spending; transfers; sanctioned companies,CGU Portal da Transparência,https://api.portaldatransparencia.gov.br,Brazilian federal open data (attribution); free API key,attribution,daily,planned,wave 2; needs an API key
+tse_elections,government_br,Elections; candidates; campaign finance,TSE,https://dadosabertos.tse.jus.br,open data,attribution,per election,planned,wave 3
+dou,government_br,Official gazette acts (Diário Oficial da União),Imprensa Nacional,https://inlabs.in.gov.br,open data; INLABS sign-up,attribution,daily,planned,wave 3; needs an INLABS account
+aneel,energy_br,Tariffs; generation plants; distributed solar,ANEEL,https://dadosabertos.aneel.gov.br,open data,attribution,monthly,planned,wave 2
+anp_production,energy_br,Oil and gas production,ANP,https://dados.gov.br,Brazilian federal open data (attribution),attribution,monthly,planned,wave 2
+conab,agro_br,Crop forecasts and agricultural prices,CONAB,https://portaldeinformacoes.conab.gov.br,open data,attribution,monthly,planned,wave 2
+ibge_agro,agro_br,Crop and livestock production by municipality (PAM/PPM),IBGE,https://servicodados.ibge.gov.br,Brazilian federal open data (attribution),attribution,yearly,planned,wave 2
+cepea,agro_br,Commodity price indices,CEPEA,https://www.cepea.org.br,restricted use,no,daily,excluded,not open for republication
+datasus,health_br,Deaths; notifiable diseases; hospital admissions,DATASUS,ftp://ftp.datasus.gov.br,open data,attribution,monthly,blocked,FTP refuses greencrest; needs a Brazilian address
+ans,health_br,Health plans; beneficiaries; complaints,ANS,https://dadosabertos.ans.gov.br,open data,attribution,monthly,planned,wave 2
+anvisa,health_br,Registered drugs and regulated prices (CMED),ANVISA,https://dados.anvisa.gov.br,open data,attribution,monthly,planned,wave 2
+inpe_deforestation,environment,Amazon deforestation (PRODES/DETER),INPE,https://terrabrasilis.dpi.inpe.br,open data,attribution,daily,planned,wave 2
+inmet,environment,Weather stations in Brazil,INMET,https://portal.inmet.gov.br,open data,attribution,hourly,planned,wave 1; replaces Open-Meteo for Brazil
+era5,environment,Global weather history (ERA5),Copernicus CDS,https://cds.climate.copernicus.eu,CC BY 4.0; free account,attribution,daily,planned,wave 2; replaces Open-Meteo archive
+nasa_firms,environment,Fires worldwide,NASA FIRMS,https://firms.modaps.eosdis.nasa.gov,open data; free key,attribution,3 h,planned,wave 2
+imf,economy_global,IMF statistics and WEO forecasts,IMF,https://data.imf.org,free (check reuse terms),check,monthly,planned,wave 3
+eurostat,economy_global,European statistics,Eurostat,https://ec.europa.eu/eurostat,CC BY 4.0,attribution,monthly,planned,wave 3
+oecd,economy_global,OECD statistics,OECD,https://data-explorer.oecd.org,OECD terms (check),check,monthly,planned,wave 3
+crypto_exchange,finance_global,Crypto trades and candles from an exchange,exchange (to choose),,check each exchange's terms,check,daily,planned,wave 3; replaces CoinGecko
+fred,economy_global,US macro series,FRED,https://fred.stlouisfed.org,third-party series need permission,no,daily,excluded,take series from their original publishers
+b3,finance_br,Stock prices,B3,https://www.b3.com.br,licensed market data,no,intraday,excluded,not open
+gdelt,attention,Global news events and tone,GDELT,https://www.gdeltproject.org,free to use,attribution,15 min,planned,wave 3
+anac,transport_br,Flights; punctuality; passengers,ANAC,https://www.gov.br/anac,open data,attribution,monthly,planned,wave 2
+prf_accidents,transport_br,Federal highway accidents,PRF,https://www.gov.br/prf,open data,attribution,monthly,planned,wave 2

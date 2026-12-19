@@ -19,7 +19,6 @@ WITH t AS (
   UNION ALL SELECT 'weather_daily', count(*), max(fetched_at), CAST(max(date) AS VARCHAR) FROM 's3://vent-data/serve/weather_daily.parquet'
   UNION ALL SELECT 'air_hourly', count(*), max(fetched_at), CAST(max(time) AS VARCHAR) FROM 's3://vent-data/serve/air_hourly.parquet'
   UNION ALL SELECT 'crypto', count(*), max(fetched_at), CAST(max(time) AS VARCHAR) FROM 's3://vent-data/serve/crypto.parquet'
-  UNION ALL SELECT 'wikipedia_top', count(*), max(fetched_at), CAST(max(day) AS VARCHAR) FROM 's3://vent-data/serve/wikipedia_top.parquet'
   UNION ALL SELECT 'holidays', count(*), max(fetched_at), CAST(max(date) AS VARCHAR) FROM 's3://vent-data/serve/holidays.parquet'
 ),
 meta AS (
@@ -37,7 +36,6 @@ meta AS (
     ('weather_daily', 'weather/history, energy/heat*', 'Open-Meteo (ERA5)', 'CC BY 4.0', 'daily'),
     ('air_hourly', 'air/now', 'Open-Meteo (CAMS)', 'CC BY 4.0', 'hourly'),
     ('crypto', 'markets/*', 'CoinGecko', 'attribution required', 'every 10 minutes'),
-    ('wikipedia_top', 'wiki/*', 'Wikimedia Foundation, pageviews API', 'CC0', 'daily'),
     ('holidays', 'calendar/holidays', 'BrasilAPI', 'open data', 'monthly')
   ) AS m(tbl, endpoints, publisher, terms, refresh)
 )

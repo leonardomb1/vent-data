@@ -20,7 +20,6 @@ CALL delta_optimize('s3://vent-data/lake/weather_daily/');
 CALL delta_optimize('s3://vent-data/lake/air_hourly/');
 CALL delta_optimize('s3://vent-data/lake/crypto/');
 CALL delta_optimize('s3://vent-data/lake/holidays/');
-CALL delta_optimize('s3://vent-data/lake/wikipedia_top/');
 
 CALL delta_vacuum('s3://vent-data/lake/capitals/');
 CALL delta_vacuum('s3://vent-data/lake/bcb_series/');
@@ -38,4 +37,3 @@ CALL delta_vacuum('s3://vent-data/lake/weather_daily/');
 CALL delta_vacuum('s3://vent-data/lake/air_hourly/');
 CALL delta_vacuum('s3://vent-data/lake/crypto/');
 CALL delta_vacuum('s3://vent-data/lake/holidays/');
-CALL delta_vacuum('s3://vent-data/lake/wikipedia_top/');
