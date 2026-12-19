@@ -15,6 +15,8 @@ WITH t AS (
   UNION ALL SELECT 'cvm_fund_classes', count(*), max(fetched_at), CAST(max(fetched_at) AS VARCHAR) FROM 's3://vent-data/serve/cvm_fund_classes.parquet'
   UNION ALL SELECT 'cvm_fund_class_providers', count(*), max(fetched_at), CAST(max(fetched_at) AS VARCHAR) FROM 's3://vent-data/serve/cvm_fund_class_providers.parquet'
   UNION ALL SELECT 'cvm_fund_subclasses', count(*), max(fetched_at), CAST(max(fetched_at) AS VARCHAR) FROM 's3://vent-data/serve/cvm_fund_subclasses.parquet'
+  UNION ALL SELECT 'cvm_statements', count(*), max(fetched_at), CAST(max(ref_date) AS VARCHAR) FROM 's3://vent-data/serve/cvm_statements.parquet'
+  UNION ALL SELECT 'anp_fuel_prices', count(*), max(fetched_at), CAST(max(date) AS VARCHAR) FROM 's3://vent-data/serve/anp_fuel_prices.parquet'
   UNION ALL SELECT 'tesouro', count(*), max(fetched_at), CAST(max(date) AS VARCHAR) FROM 's3://vent-data/serve/tesouro.parquet'
   UNION ALL SELECT 'ons_load', count(*), max(fetched_at), CAST(max(date) AS VARCHAR) FROM 's3://vent-data/serve/ons_load.parquet'
   UNION ALL SELECT 'ons_reservoirs', count(*), max(fetched_at), CAST(max(date) AS VARCHAR) FROM 's3://vent-data/serve/ons_reservoirs.parquet'
@@ -39,6 +41,8 @@ meta AS (
     ('cvm_fund_classes', 'brazil/funds', 'CVM, registro de fundos (CVM 175)', 'ODbL', 'daily'),
     ('cvm_fund_class_providers', 'brazil/funds', 'CVM, registro de fundos (CVM 175)', 'ODbL', 'daily'),
     ('cvm_fund_subclasses', 'brazil/funds', 'CVM, registro de fundos (CVM 175)', 'ODbL', 'daily'),
+    ('cvm_statements', 'brazil/companies', 'CVM, DFP e ITR de companhias abertas', 'ODbL', 'daily'),
+    ('anp_fuel_prices', 'brazil/energy', 'ANP, Levantamento de Preços de Combustíveis', 'open data', 'weekly'),
     ('tesouro', 'brazil/bonds', 'Tesouro Nacional, Tesouro Transparente', 'open data', 'daily'),
     ('ons_load', 'energy/*', 'ONS, Operador Nacional do Sistema Elétrico', 'CC BY 4.0', 'twice a day'),
     ('ons_reservoirs', 'energy/reservoirs', 'ONS, Operador Nacional do Sistema Elétrico', 'CC BY 4.0', 'twice a day'),

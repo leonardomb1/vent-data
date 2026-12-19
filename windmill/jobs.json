@@ -69,6 +69,25 @@
   "schedule": "0 10 6 * * *"
  },
  {
+  "job": "load_cvm_statements",
+  "pipeline": "cvm_statements",
+  "summary": "CVM listed companies' financial statements (DFP and ITR), every line (merge).",
+  "schedule": "0 25 6 * * *",
+  "params": [
+   {
+    "name": "from_year",
+    "type": "number",
+    "default": 0
+   }
+  ]
+ },
+ {
+  "job": "load_anp_fuel_prices",
+  "pipeline": "anp_fuel_prices",
+  "summary": "ANP fuel price survey: each station's price per fuel and day, last four weeks (merge).",
+  "schedule": "0 50 7 * * *"
+ },
+ {
   "job": "load_tesouro",
   "pipeline": "tesouro",
   "summary": "Tesouro Direto bond rates and prices since 2002 (replace).",
