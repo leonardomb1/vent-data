@@ -12,7 +12,7 @@ export async function main(url: string = "http://172.23.0.1:58321/bundle.json") 
   for (const s of bundle.scripts) {
     let old: any = null;
     try { old = await wmill.ScriptService.getScriptByPath({ workspace, path: s.path }); } catch {}
-    if (old && old.content === s.content && old.summary === s.summary) { out.push(`${s.path}: unchanged`); continue; }
+    if (old && old.content === s.content && old.summary === s.summary && (old.tag ?? null) === (s.tag ?? null)) { out.push(`${s.path}: unchanged`); continue; }
     const body = { ...s, deployment_message: "vent-data deploy", ...(old ? { parent_hash: old.hash } : {}) };
     try {
       const h = await wmill.ScriptService.createScript({ workspace, requestBody: body });

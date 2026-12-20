@@ -82,10 +82,11 @@
   ],
   "basalt_flags": [
    "--op-memory",
-   "1GiB",
+   "6GiB",
    "--spill-cap",
    "60GiB"
-  ]
+  ],
+  "tag": "heavy"
  },
  {
   "job": "load_anp_fuel_prices",
