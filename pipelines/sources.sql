@@ -27,22 +27,21 @@ WITH t AS (
   UNION ALL SELECT 'weather_hourly', count(*), max(fetched_at), CAST(max(time) AS VARCHAR) FROM 's3://vent-data/serve/weather_hourly.parquet'
   UNION ALL SELECT 'weather_daily', count(*), max(fetched_at), CAST(max(date) AS VARCHAR) FROM 's3://vent-data/serve/weather_daily.parquet'
   UNION ALL SELECT 'air_hourly', count(*), max(fetched_at), CAST(max(time) AS VARCHAR) FROM 's3://vent-data/serve/air_hourly.parquet'
-  UNION ALL SELECT 'crypto', count(*), max(fetched_at), CAST(max(time) AS VARCHAR) FROM 's3://vent-data/serve/crypto.parquet'
   UNION ALL SELECT 'holidays', count(*), max(fetched_at), CAST(max(date) AS VARCHAR) FROM 's3://vent-data/serve/holidays.parquet'
 ),
 meta AS (
   SELECT * FROM (VALUES
     ('bcb_sgs', 'brazil/*', 'Banco Central do Brasil, SGS', 'open data', '3 times a day'),
     ('focus', 'brazil/expectations', 'Banco Central do Brasil, Focus (Olinda)', 'open data', 'daily'),
-    ('ptax', 'brazil/fx', 'Banco Central do Brasil, PTAX (Olinda)', 'open data', 'business days'),
-    ('cvm_fund_quotes', 'brazil/funds', 'CVM, Informe Diário de fundos', 'ODbL', 'twice daily'),
-    ('cvm_funds', 'brazil/funds', 'CVM, registro de fundos (CVM 175)', 'ODbL', 'daily'),
-    ('cvm_fund_managers', 'brazil/funds', 'CVM, registro de fundos (CVM 175)', 'ODbL', 'daily'),
-    ('cvm_fund_classes', 'brazil/funds', 'CVM, registro de fundos (CVM 175)', 'ODbL', 'daily'),
-    ('cvm_fund_class_providers', 'brazil/funds', 'CVM, registro de fundos (CVM 175)', 'ODbL', 'daily'),
-    ('cvm_fund_subclasses', 'brazil/funds', 'CVM, registro de fundos (CVM 175)', 'ODbL', 'daily'),
-    ('cvm_statements', 'brazil/companies', 'CVM, DFP e ITR de companhias abertas', 'ODbL', 'daily'),
-    ('anp_fuel_prices', 'brazil/energy', 'ANP, Levantamento de Preços de Combustíveis', 'open data', 'weekly'),
+    ('ptax', 'brazil/ptax', 'Banco Central do Brasil, PTAX (Olinda)', 'open data', 'business days'),
+    ('cvm_fund_quotes', 'funds/top, funds/flows, funds/*/quotes', 'CVM, Informe Diário de fundos', 'ODbL', 'twice daily'),
+    ('cvm_funds', 'funds/search, funds/*', 'CVM, registro de fundos (CVM 175)', 'ODbL', 'daily'),
+    ('cvm_fund_managers', 'funds/*', 'CVM, registro de fundos (CVM 175)', 'ODbL', 'daily'),
+    ('cvm_fund_classes', 'funds/*', 'CVM, registro de fundos (CVM 175)', 'ODbL', 'daily'),
+    ('cvm_fund_class_providers', 'funds/*', 'CVM, registro de fundos (CVM 175)', 'ODbL', 'daily'),
+    ('cvm_fund_subclasses', '', 'CVM, registro de fundos (CVM 175)', 'ODbL', 'daily'),
+    ('cvm_statements', 'companies/search, companies/*/statements', 'CVM, DFP e ITR de companhias abertas', 'ODbL', 'daily'),
+    ('anp_fuel_prices', 'fuel/*', 'ANP, Levantamento de Preços de Combustíveis', 'open data', 'weekly'),
     ('tesouro', 'brazil/bonds', 'Tesouro Nacional, Tesouro Transparente', 'open data', 'daily'),
     ('ons_load', 'energy/*', 'ONS, Operador Nacional do Sistema Elétrico', 'CC BY 4.0', 'twice a day'),
     ('ons_reservoirs', 'energy/reservoirs', 'ONS, Operador Nacional do Sistema Elétrico', 'CC BY 4.0', 'twice a day'),
@@ -53,7 +52,6 @@ meta AS (
     ('weather_hourly', 'weather/forecast', 'Open-Meteo', 'CC BY 4.0', 'hourly'),
     ('weather_daily', 'weather/history, energy/heat*', 'Open-Meteo (ERA5)', 'CC BY 4.0', 'daily'),
     ('air_hourly', 'air/now', 'Open-Meteo (CAMS)', 'CC BY 4.0', 'hourly'),
-    ('crypto', 'markets/*', 'CoinGecko', 'attribution required', 'every 10 minutes'),
     ('holidays', 'calendar/holidays', 'BrasilAPI', 'open data', 'monthly')
   ) AS m(tbl, endpoints, publisher, terms, refresh)
 )
