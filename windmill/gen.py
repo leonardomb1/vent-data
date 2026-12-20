@@ -15,13 +15,14 @@ for job in json.loads((here / "jobs.json").read_text()):
     params = job.get("params", [])
     sig = ", ".join(f"{p['name']}: {p['type']} = {json.dumps(p['default'])}" for p in params)
     args = "{ " + ", ".join(p["name"] for p in params) + " }" if params else "{}"
+    flags = ", " + json.dumps(job["basalt_flags"]) if job.get("basalt_flags") else ""
     text = (
         f"// f/data/{job['job']}: {job['summary']}\n"
         f"// The SQL is a copy of ~/remote/vent-data/pipelines/{job['pipeline']}.sql; change it there, run windmill/gen.py and redeploy.\n"
         'import { runPipeline } from "/f/data/basalt.ts";\n\n'
         f"const SQL = {json.dumps(sql, ensure_ascii=False)};\n\n"
         f"export async function main({sig}) {{\n"
-        f'  return await runPipeline("{job["pipeline"]}", SQL, {args});\n'
+        f'  return await runPipeline("{job["pipeline"]}", SQL, {args}{flags});\n'
         "}\n"
     )
     out = here / "jobs" / f"{job['job']}.ts"

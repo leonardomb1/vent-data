@@ -79,6 +79,12 @@
     "type": "number",
     "default": 0
    }
+  ],
+  "basalt_flags": [
+   "--op-memory",
+   "1GiB",
+   "--spill-cap",
+   "60GiB"
   ]
  },
  {

@@ -12,7 +12,7 @@ LOAD INTO 's3://vent-data/serve/cvm_fund_managers.parquet' REPLACE AS SELECT * F
 LOAD INTO 's3://vent-data/serve/cvm_fund_classes.parquet' REPLACE AS SELECT * FROM 's3://vent-data/lake/cvm_fund_classes/';
 LOAD INTO 's3://vent-data/serve/cvm_fund_class_providers.parquet' REPLACE AS SELECT * FROM 's3://vent-data/lake/cvm_fund_class_providers/';
 LOAD INTO 's3://vent-data/serve/cvm_fund_subclasses.parquet' REPLACE AS SELECT * FROM 's3://vent-data/lake/cvm_fund_subclasses/';
-LOAD INTO 's3://vent-data/serve/cvm_statements.parquet' REPLACE AS SELECT * FROM 's3://vent-data/lake/cvm_statements/';
+LOAD INTO 's3://vent-data/serve/cvm_statements.parquet' REPLACE AS SELECT *, CAST(cnpj AS BIGINT) AS cnpj_id FROM 's3://vent-data/lake/cvm_statements/' ORDER BY cnpj_id, filing, statement, ref_date;
 LOAD INTO 's3://vent-data/serve/anp_fuel_prices.parquet' REPLACE AS SELECT * FROM 's3://vent-data/lake/anp_fuel_prices/';
 LOAD INTO 's3://vent-data/serve/tesouro.parquet' REPLACE AS SELECT * FROM 's3://vent-data/lake/tesouro/';
 LOAD INTO 's3://vent-data/serve/ons_load.parquet' REPLACE AS SELECT * FROM 's3://vent-data/lake/ons_load/';
