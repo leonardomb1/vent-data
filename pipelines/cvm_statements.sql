@@ -4,7 +4,9 @@
 -- (DRE), comprehensive income (DRA), cash flow by the direct (DFC_MD) and
 -- indirect (DFC_MI) method, value added (DVA) and changes in equity (DMPL, one
 -- line per equity column). Merged by filing, statement, company, date,
--- version, period and account, so a year CVM republishes is replaced. A period
+-- version, period and account, so a year CVM republishes is replaced; the table
+-- takes deletion vectors, so a merge marks the rows it replaces instead of
+-- rewriting the large files compaction leaves. A period
 -- is its start and end: a quarterly filing reports both the quarter and the
 -- year to date, and a balance sheet, a position on one day, has its start equal
 -- to its end. `period` says whether it is the filing's current or previous
@@ -32,7 +34,7 @@ FOR EACH ROW OF (
   WHERE y.range >= d.since
 ) AS (doc, year, stmt, scope)
   SEQUENTIAL ON ERROR CONTINUE
-  LOAD INTO 's3://vent-data/lake/cvm_statements/' WITH (format = 'delta') UPSERT ON (filing, statement, consolidated, cnpj, ref_date, version, period_start, period_end, account, equity_column) AS
+  LOAD INTO 's3://vent-data/lake/cvm_statements/' WITH (format = 'delta', table_properties = 'delta.enableDeletionVectors=true') UPSERT ON (filing, statement, consolidated, cnpj, ref_date, version, period_start, period_end, account, equity_column) AS
   SELECT upper($doc) AS filing,
          $stmt AS statement,
          $scope = 'con' AS consolidated,
@@ -67,7 +69,7 @@ FOR EACH ROW OF (
   WHERE y.range >= d.since
 ) AS (doc, year, stmt, scope)
   SEQUENTIAL ON ERROR CONTINUE
-  LOAD INTO 's3://vent-data/lake/cvm_statements/' WITH (format = 'delta') UPSERT ON (filing, statement, consolidated, cnpj, ref_date, version, period_start, period_end, account, equity_column) AS
+  LOAD INTO 's3://vent-data/lake/cvm_statements/' WITH (format = 'delta', table_properties = 'delta.enableDeletionVectors=true') UPSERT ON (filing, statement, consolidated, cnpj, ref_date, version, period_start, period_end, account, equity_column) AS
   SELECT upper($doc) AS filing,
          $stmt AS statement,
          $scope = 'con' AS consolidated,
@@ -102,7 +104,7 @@ FOR EACH ROW OF (
   WHERE y.range >= d.since
 ) AS (doc, year, stmt, scope)
   SEQUENTIAL ON ERROR CONTINUE
-  LOAD INTO 's3://vent-data/lake/cvm_statements/' WITH (format = 'delta') UPSERT ON (filing, statement, consolidated, cnpj, ref_date, version, period_start, period_end, account, equity_column) AS
+  LOAD INTO 's3://vent-data/lake/cvm_statements/' WITH (format = 'delta', table_properties = 'delta.enableDeletionVectors=true') UPSERT ON (filing, statement, consolidated, cnpj, ref_date, version, period_start, period_end, account, equity_column) AS
   SELECT upper($doc) AS filing,
          $stmt AS statement,
          $scope = 'con' AS consolidated,
@@ -130,7 +132,7 @@ END FOR;
 -- merge, sorted by company, with the CNPJ also as a number (`cnpj_id`): a
 -- reader filtering on it reads one company's row groups alone (their min/max
 -- skip the rest, which basalt does not do for text yet). The sort spills to
--- disk; its job runs with --op-memory 1GiB --spill-cap 60GiB.
+-- disk; its job runs on the heavy worker with --op-memory 6GiB --spill-cap 60GiB.
 LOAD INTO 's3://vent-data/serve/cvm_statements.parquet' REPLACE AS
 SELECT *, CAST(cnpj AS BIGINT) AS cnpj_id FROM 's3://vent-data/lake/cvm_statements/'
 ORDER BY cnpj_id, filing, statement, ref_date;
