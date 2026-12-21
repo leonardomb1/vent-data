@@ -1,0 +1,54 @@
+name: CI
+
+# basalt accepts every pipeline, the Windmill jobs are what gen.py writes from
+# them, and the catalog reads. Nothing here has keys or writes data; basalt is the
+# release windmill/basalt.ts pins.
+on:
+  push:
+    branches: [main]
+    paths-ignore:
+      - '*.md'
+      - 'LICENSE'
+      - '.gitignore'
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  BASALT_VERSION: v0.19.1
+  BASALT_SHA256: 1a0e2f369cb15fc3542d7c06cccdaabc69d6124deded2fff4a42a1f935c99169
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: basalt
+        run: |
+          curl -fsSL -o "$RUNNER_TEMP/basalt" "https://github.com/leonardomb1/basalt/releases/download/$BASALT_VERSION/basalt-x86_64-linux-baseline"
+          echo "$BASALT_SHA256  $RUNNER_TEMP/basalt" | sha256sum -c -
+          chmod +x "$RUNNER_TEMP/basalt"
+
+      - name: Every pipeline checks
+        run: |
+          failed=0
+          for f in pipelines/*.sql; do
+            "$RUNNER_TEMP/basalt" check "$f" > out.txt 2>&1 || { echo "::error file=$f::$(tail -1 out.txt)"; failed=1; }
+          done
+          exit "$failed"
+
+      - name: The jobs are the generated ones
+        run: |
+          python3 -I windmill/gen.py
+          git diff --exit-code -- windmill/jobs
+          test -z "$(git status --porcelain -- windmill/jobs)"
+
+      - name: Catalog and scripts
+        run: |
+          python3 -I catalog/prelude.py "$RUNNER_TEMP/prelude.sql"
+          bash -n run.sh
