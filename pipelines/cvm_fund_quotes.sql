@@ -11,6 +11,8 @@
 -- different reports of one fund, nothing says which is the correction, and the
 -- one with the larger net assets is kept, so a run always keeps the same one.
 -- Data from CVM's open-data portal (ODbL).
+-- The files are read as text (all_varchar, basalt 0.19.1):
+-- a quota has more digits than a float keeps.
 
 -- Months back to refetch, the current one included; larger values backfill to
 -- 2023-12.
@@ -33,7 +35,7 @@ FOR EACH ROW OF (
          CAST(RESG_DIA AS DECIMAL(20, 2)) AS outflows,
          CAST(NR_COTST AS BIGINT) AS shareholders,
          now() AS fetched_at
-  FROM 'https://dados.cvm.gov.br/dados/FI/DOC/INF_DIARIO/DADOS/inf_diario_fi_${ym}.zip :: inf_diario_fi_${ym}.csv' WITH (encoding = 'latin1', delimiter = ';')
+  FROM 'https://dados.cvm.gov.br/dados/FI/DOC/INF_DIARIO/DADOS/inf_diario_fi_${ym}.zip :: inf_diario_fi_${ym}.csv' WITH (encoding = 'latin1', delimiter = ';', all_varchar = true)
   QUALIFY row_number() OVER (PARTITION BY CNPJ_FUNDO_CLASSE, COALESCE(ID_SUBCLASSE, ''), DT_COMPTC
                              ORDER BY CASE WHEN TP_FUNDO_CLASSE = 'FI' THEN 1 ELSE 0 END, CAST(VL_PATRIM_LIQ AS DECIMAL(20, 2)) DESC) = 1;
 END FOR;

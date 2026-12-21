@@ -6,13 +6,15 @@
 -- tables of their own. Personal data stays out: a fund's director is left out,
 -- and a manager who is a natural person (PF) is kept as such without CPF or
 -- name. Data from CVM's open-data portal (ODbL).
+-- The files are read as text (all_varchar, basalt 0.19.1):
+-- a net worth can have more digits than a float keeps.
 
 LET zip = 'https://dados.cvm.gov.br/dados/FI/CAD/DADOS/registro_fundo_classe.zip';
 
 LOAD INTO 's3://vent-data/lake/cvm_funds/' WITH (format = 'delta') REPLACE AS
 SELECT CAST(ID_Registro_Fundo AS BIGINT) AS fund_id,
        CNPJ_Fundo AS cnpj,
-       Codigo_CVM AS cvm_code,
+       CAST(Codigo_CVM AS INT) AS cvm_code,
        CAST(Data_Registro AS DATE) AS registered_on,
        CAST(Data_Constituicao AS DATE) AS constituted_on,
        Tipo_Fundo AS fund_type,
@@ -21,14 +23,14 @@ SELECT CAST(ID_Registro_Fundo AS BIGINT) AS fund_id,
        Situacao AS status,
        CAST(Data_Inicio_Situacao AS DATE) AS status_since,
        CAST(Data_Adaptacao_RCVM175 AS DATE) AS adapted_rcvm175_on,
-       Data_Inicio_Exercicio_Social AS fiscal_year_start,
-       Data_Fim_Exercicio_Social AS fiscal_year_end,
+       CAST(Data_Inicio_Exercicio_Social AS DATE) AS fiscal_year_start,
+       CAST(Data_Fim_Exercicio_Social AS DATE) AS fiscal_year_end,
        CAST(Patrimonio_Liquido AS DECIMAL(20, 2)) AS net_assets,
        CAST(Data_Patrimonio_Liquido AS DATE) AS net_assets_on,
        CNPJ_Administrador AS administrator_cnpj,
        Administrador AS administrator,
        now() AS fetched_at
-FROM IDENTIFIER($zip || ' :: registro_fundo.csv') WITH (encoding = 'latin1', delimiter = ';')
+FROM IDENTIFIER($zip || ' :: registro_fundo.csv') WITH (encoding = 'latin1', delimiter = ';', all_varchar = true)
 QUALIFY row_number() OVER (PARTITION BY ID_Registro_Fundo ORDER BY Data_Patrimonio_Liquido DESC, CPF_CNPJ_Gestor) = 1;
 
 LOAD INTO 's3://vent-data/lake/cvm_fund_managers/' WITH (format = 'delta') REPLACE AS
@@ -38,14 +40,14 @@ SELECT DISTINCT CAST(ID_Registro_Fundo AS BIGINT) AS fund_id,
        CASE WHEN Tipo_Pessoa_Gestor = 'PJ' THEN CPF_CNPJ_Gestor END AS manager_cnpj,
        CASE WHEN Tipo_Pessoa_Gestor = 'PJ' THEN Gestor END AS manager,
        now() AS fetched_at
-FROM IDENTIFIER($zip || ' :: registro_fundo.csv') WITH (encoding = 'latin1', delimiter = ';')
+FROM IDENTIFIER($zip || ' :: registro_fundo.csv') WITH (encoding = 'latin1', delimiter = ';', all_varchar = true)
 WHERE Tipo_Pessoa_Gestor IS NOT NULL;
 
 LOAD INTO 's3://vent-data/lake/cvm_fund_classes/' WITH (format = 'delta') REPLACE AS
 SELECT CAST(ID_Registro_Classe AS BIGINT) AS class_id,
        CAST(ID_Registro_Fundo AS BIGINT) AS fund_id,
        CNPJ_Classe AS cnpj,
-       Codigo_CVM AS cvm_code,
+       CAST(Codigo_CVM AS INT) AS cvm_code,
        CAST(Data_Registro AS DATE) AS registered_on,
        CAST(Data_Constituicao AS DATE) AS constituted_on,
        CAST(Data_Inicio AS DATE) AS started_on,
@@ -69,22 +71,22 @@ SELECT CAST(ID_Registro_Classe AS BIGINT) AS class_id,
        CNPJ_Auditor AS auditor_cnpj,
        Auditor AS auditor,
        now() AS fetched_at
-FROM IDENTIFIER($zip || ' :: registro_classe.csv') WITH (encoding = 'latin1', delimiter = ';')
+FROM IDENTIFIER($zip || ' :: registro_classe.csv') WITH (encoding = 'latin1', delimiter = ';', all_varchar = true)
 QUALIFY row_number() OVER (PARTITION BY ID_Registro_Classe ORDER BY Data_Patrimonio_Liquido DESC, CNPJ_Custodiante, CNPJ_Controlador) = 1;
 
 LOAD INTO 's3://vent-data/lake/cvm_fund_class_providers/' WITH (format = 'delta') REPLACE AS
 SELECT DISTINCT CAST(ID_Registro_Classe AS BIGINT) AS class_id, CNPJ_Classe AS class_cnpj, 'custodian' AS role, CNPJ_Custodiante AS provider_cnpj, Custodiante AS provider, now() AS fetched_at
-FROM IDENTIFIER($zip || ' :: registro_classe.csv') WITH (encoding = 'latin1', delimiter = ';')
+FROM IDENTIFIER($zip || ' :: registro_classe.csv') WITH (encoding = 'latin1', delimiter = ';', all_varchar = true)
 WHERE CNPJ_Custodiante IS NOT NULL
 UNION ALL
 SELECT DISTINCT CAST(ID_Registro_Classe AS BIGINT), CNPJ_Classe, 'controller', CNPJ_Controlador, Controlador, now()
-FROM IDENTIFIER($zip || ' :: registro_classe.csv') WITH (encoding = 'latin1', delimiter = ';')
+FROM IDENTIFIER($zip || ' :: registro_classe.csv') WITH (encoding = 'latin1', delimiter = ';', all_varchar = true)
 WHERE CNPJ_Controlador IS NOT NULL;
 
 LOAD INTO 's3://vent-data/lake/cvm_fund_subclasses/' WITH (format = 'delta') REPLACE AS
 SELECT CAST(ID_Registro_Classe AS BIGINT) AS class_id,
        ID_Subclasse AS subclass,
-       Codigo_CVM AS cvm_code,
+       CAST(Codigo_CVM AS INT) AS cvm_code,
        CAST(Data_Constituicao AS DATE) AS constituted_on,
        CAST(Data_Inicio AS DATE) AS started_on,
        Denominacao_Social AS name,
@@ -97,7 +99,7 @@ SELECT CAST(ID_Registro_Classe AS BIGINT) AS class_id,
        Exclusivo_INR AS non_resident_only,
        Exclusivo_Previdencia_Complementar AS pension_fund_only,
        now() AS fetched_at
-FROM IDENTIFIER($zip || ' :: registro_subclasse.csv') WITH (encoding = 'latin1', delimiter = ';');
+FROM IDENTIFIER($zip || ' :: registro_subclasse.csv') WITH (encoding = 'latin1', delimiter = ';', all_varchar = true);
 
 -- The serving snapshots vent reads: one Parquet file a table.
 LOAD INTO 's3://vent-data/serve/cvm_funds.parquet' REPLACE AS SELECT * FROM 's3://vent-data/lake/cvm_funds/';

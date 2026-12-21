@@ -16,6 +16,8 @@
 -- with different values, nothing says which is the correction, and the larger
 -- is kept, so a run always keeps the same one. Data from CVM's open-data portal
 -- (ODbL).
+-- The files are read as text (all_varchar, basalt 0.19.1):
+-- a value can have more digits than a float keeps.
 
 -- First year to refetch; the default is last year, as filings for it still
 -- arrive. DFP files start in 2010, ITR in 2011.
@@ -53,7 +55,7 @@ FOR EACH ROW OF (
          MOEDA AS currency,
          ST_CONTA_FIXA = 'S' AS standard_account,
          now() AS fetched_at
-  FROM IDENTIFIER('https://dados.cvm.gov.br/dados/CIA_ABERTA/DOC/' || upper($doc) || '/DADOS/' || $doc || '_cia_aberta_' || $year || '.zip :: ' || $doc || '_cia_aberta_' || $stmt || '_' || $scope || '_' || $year || '.csv') WITH (format = 'csv', encoding = 'latin1', delimiter = ';')
+  FROM IDENTIFIER('https://dados.cvm.gov.br/dados/CIA_ABERTA/DOC/' || upper($doc) || '/DADOS/' || $doc || '_cia_aberta_' || $year || '.zip :: ' || $doc || '_cia_aberta_' || $stmt || '_' || $scope || '_' || $year || '.csv') WITH (format = 'csv', encoding = 'latin1', delimiter = ';', all_varchar = true)
   QUALIFY row_number() OVER (PARTITION BY CNPJ_CIA, DT_REFER, VERSAO, DT_FIM_EXERC, DT_FIM_EXERC, CD_CONTA, ''
                              ORDER BY CAST(VL_CONTA AS DECIMAL(24, 2)) DESC) = 1;
 END FOR;
@@ -88,7 +90,7 @@ FOR EACH ROW OF (
          MOEDA AS currency,
          ST_CONTA_FIXA = 'S' AS standard_account,
          now() AS fetched_at
-  FROM IDENTIFIER('https://dados.cvm.gov.br/dados/CIA_ABERTA/DOC/' || upper($doc) || '/DADOS/' || $doc || '_cia_aberta_' || $year || '.zip :: ' || $doc || '_cia_aberta_' || $stmt || '_' || $scope || '_' || $year || '.csv') WITH (format = 'csv', encoding = 'latin1', delimiter = ';')
+  FROM IDENTIFIER('https://dados.cvm.gov.br/dados/CIA_ABERTA/DOC/' || upper($doc) || '/DADOS/' || $doc || '_cia_aberta_' || $year || '.zip :: ' || $doc || '_cia_aberta_' || $stmt || '_' || $scope || '_' || $year || '.csv') WITH (format = 'csv', encoding = 'latin1', delimiter = ';', all_varchar = true)
   QUALIFY row_number() OVER (PARTITION BY CNPJ_CIA, DT_REFER, VERSAO, DT_INI_EXERC, DT_FIM_EXERC, CD_CONTA, ''
                              ORDER BY CAST(VL_CONTA AS DECIMAL(24, 2)) DESC) = 1;
 END FOR;
@@ -123,7 +125,7 @@ FOR EACH ROW OF (
          MOEDA AS currency,
          ST_CONTA_FIXA = 'S' AS standard_account,
          now() AS fetched_at
-  FROM IDENTIFIER('https://dados.cvm.gov.br/dados/CIA_ABERTA/DOC/' || upper($doc) || '/DADOS/' || $doc || '_cia_aberta_' || $year || '.zip :: ' || $doc || '_cia_aberta_' || $stmt || '_' || $scope || '_' || $year || '.csv') WITH (format = 'csv', encoding = 'latin1', delimiter = ';')
+  FROM IDENTIFIER('https://dados.cvm.gov.br/dados/CIA_ABERTA/DOC/' || upper($doc) || '/DADOS/' || $doc || '_cia_aberta_' || $year || '.zip :: ' || $doc || '_cia_aberta_' || $stmt || '_' || $scope || '_' || $year || '.csv') WITH (format = 'csv', encoding = 'latin1', delimiter = ';', all_varchar = true)
   QUALIFY row_number() OVER (PARTITION BY CNPJ_CIA, DT_REFER, VERSAO, DT_INI_EXERC, DT_FIM_EXERC, CD_CONTA, COALESCE(COLUNA_DF, '')
                              ORDER BY CAST(VL_CONTA AS DECIMAL(24, 2)) DESC) = 1;
 END FOR;
