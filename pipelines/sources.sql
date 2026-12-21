@@ -43,8 +43,8 @@ WITH t AS (
   UNION ALL SELECT 'road_accidents', count(*), max(fetched_at), CAST(max(date) AS VARCHAR) FROM 's3://vent-data/serve/road_accidents.parquet'
   UNION ALL SELECT 'medicine_prices', count(*), max(fetched_at), CAST(max(fetched_at) AS VARCHAR) FROM 's3://vent-data/serve/medicine_prices.parquet'
   UNION ALL SELECT 'municipal_economy', count(*), max(fetched_at), CAST(max(year) AS VARCHAR) FROM 's3://vent-data/serve/municipal_economy.parquet'
-  UNION ALL SELECT 'cnpj_companies', c.n, CAST(a.as_of AS TIMESTAMP), CAST(a.as_of AS VARCHAR) FROM (SELECT count(*) AS n FROM 's3://vent-data/serve/cnpj_companies.parquet') c CROSS JOIN (SELECT max(as_of) AS as_of FROM 's3://vent-data/serve/cnpj_activity.parquet') a
-  UNION ALL SELECT 'cnpj_establishments', c.n, CAST(a.as_of AS TIMESTAMP), CAST(a.as_of AS VARCHAR) FROM (SELECT count(*) AS n FROM 's3://vent-data/serve/cnpj_establishments.parquet') c CROSS JOIN (SELECT max(as_of) AS as_of FROM 's3://vent-data/serve/cnpj_activity.parquet') a
+  UNION ALL SELECT tbl, n, CAST(as_of AS TIMESTAMP), CAST(as_of AS VARCHAR) FROM 's3://vent-data/serve/cnpj_counts.parquet' WHERE tbl = 'cnpj_companies'
+  UNION ALL SELECT tbl, n, CAST(as_of AS TIMESTAMP), CAST(as_of AS VARCHAR) FROM 's3://vent-data/serve/cnpj_counts.parquet' WHERE tbl = 'cnpj_establishments'
   UNION ALL SELECT 'cnpj_activity', count(*), CAST(max(as_of) AS TIMESTAMP), CAST(max(as_of) AS VARCHAR) FROM 's3://vent-data/serve/cnpj_activity.parquet'
 ),
 meta AS (

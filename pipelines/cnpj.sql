@@ -139,3 +139,10 @@ WHERE municipality_id IS NOT NULL
 GROUP BY ALL
 HAVING active > 0 OR opened_12m > 0 OR closed_12m > 0
 ORDER BY municipality_id, activity_code, kind;
+
+-- How many rows the big tables hold, for the summary of sources (sources.sql),
+-- which would read gigabytes to count them.
+LOAD INTO 's3://vent-data/serve/cnpj_counts.parquet' REPLACE AS
+SELECT 'cnpj_companies' AS tbl, count(*) AS n, $as_of AS as_of FROM '${dir}/stage/whole_companies_*.parquet'
+UNION ALL
+SELECT 'cnpj_establishments', count(*), $as_of FROM '${dir}/stage/whole_establishments_*.parquet';
