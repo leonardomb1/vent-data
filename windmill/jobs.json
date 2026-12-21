@@ -263,6 +263,67 @@
   "tag": "heavy"
  },
  {
+  "job": "load_cnpj",
+  "pipeline": "cnpj",
+  "fetch": "cnpj",
+  "summary": "Receita Federal's company registry (CNPJ): companies, establishments, activity by city (monthly, 7 GB; replace).",
+  "schedule": "0 37 1 18 * *",
+  "tag": "heavy",
+  "basalt_flags": [
+   "--op-memory",
+   "6GiB",
+   "--spill-cap",
+   "60GiB"
+  ]
+ },
+ {
+  "job": "load_company_sanctions",
+  "pipeline": "company_sanctions",
+  "fetch": "company_sanctions",
+  "summary": "Companies barred from public contracts or fined for corruption, CEIS and CNEP (daily; replace).",
+  "schedule": "0 17 15 * * *"
+ },
+ {
+  "job": "load_public_contracts",
+  "pipeline": "public_contracts",
+  "fetch": "public_contracts",
+  "summary": "Government contracts published or changed on the PNCP, last days (merge).",
+  "schedule": "0 43 3 * * *",
+  "tag": "heavy",
+  "basalt_flags": [
+   "--op-memory",
+   "4GiB",
+   "--spill-cap",
+   "20GiB"
+  ]
+ },
+ {
+  "job": "load_road_accidents",
+  "pipeline": "road_accidents",
+  "fetch": "road_accidents",
+  "summary": "Accidents on federal highways (PRF), this year and last (merge).",
+  "schedule": "0 29 4 9,24 * *"
+ },
+ {
+  "job": "load_medicine_prices",
+  "pipeline": "medicine_prices",
+  "summary": "Ceiling prices of medicines, CMED (weekly; replace).",
+  "schedule": "0 18 6 * * 2"
+ },
+ {
+  "job": "load_municipal_economy",
+  "pipeline": "municipal_economy",
+  "summary": "Each city's GDP and population, IBGE (merge).",
+  "schedule": "0 33 5 20 * *",
+  "params": [
+   {
+    "name": "from_year",
+    "type": "number",
+    "default": 2018
+   }
+  ]
+ },
+ {
   "job": "maintain",
   "pipeline": "maintain",
   "summary": "Daily upkeep of the vent-data lake: compaction and vacuum of every table.",

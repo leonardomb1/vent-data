@@ -38,6 +38,14 @@ WITH t AS (
   UNION ALL SELECT 'sp_itbi', count(*), max(fetched_at), CAST(max(paid_month) AS VARCHAR) FROM 's3://vent-data/serve/sp_itbi.parquet'
   UNION ALL SELECT 'rent_households', count(*), max(fetched_at), CAST(max(year) AS VARCHAR) FROM 's3://vent-data/serve/rent_households.parquet'
   UNION ALL SELECT 'rents', count(*), max(fetched_at), CAST(max(year) AS VARCHAR) FROM 's3://vent-data/serve/rents.parquet'
+  UNION ALL SELECT 'company_sanctions', count(*), max(fetched_at), CAST(max(list_day) AS VARCHAR) FROM 's3://vent-data/serve/company_sanctions.parquet'
+  UNION ALL SELECT 'public_contracts', count(*), max(fetched_at), CAST(max(published_on) AS VARCHAR) FROM 's3://vent-data/serve/public_contracts.parquet'
+  UNION ALL SELECT 'road_accidents', count(*), max(fetched_at), CAST(max(date) AS VARCHAR) FROM 's3://vent-data/serve/road_accidents.parquet'
+  UNION ALL SELECT 'medicine_prices', count(*), max(fetched_at), CAST(max(fetched_at) AS VARCHAR) FROM 's3://vent-data/serve/medicine_prices.parquet'
+  UNION ALL SELECT 'municipal_economy', count(*), max(fetched_at), CAST(max(year) AS VARCHAR) FROM 's3://vent-data/serve/municipal_economy.parquet'
+  UNION ALL SELECT 'cnpj_companies', c.n, CAST(a.as_of AS TIMESTAMP), CAST(a.as_of AS VARCHAR) FROM (SELECT count(*) AS n FROM 's3://vent-data/serve/cnpj_companies.parquet') c CROSS JOIN (SELECT max(as_of) AS as_of FROM 's3://vent-data/serve/cnpj_activity.parquet') a
+  UNION ALL SELECT 'cnpj_establishments', c.n, CAST(a.as_of AS TIMESTAMP), CAST(a.as_of AS VARCHAR) FROM (SELECT count(*) AS n FROM 's3://vent-data/serve/cnpj_establishments.parquet') c CROSS JOIN (SELECT max(as_of) AS as_of FROM 's3://vent-data/serve/cnpj_activity.parquet') a
+  UNION ALL SELECT 'cnpj_activity', count(*), CAST(max(as_of) AS TIMESTAMP), CAST(max(as_of) AS VARCHAR) FROM 's3://vent-data/serve/cnpj_activity.parquet'
 ),
 meta AS (
   SELECT * FROM (VALUES
@@ -72,7 +80,15 @@ meta AS (
     ('census_housing', 'property/cities', 'IBGE, Censo 2022', 'open data', 'once a decade'),
     ('sp_itbi', 'property/sales, property/prices', 'Prefeitura de São Paulo, ITBI', 'open data', 'monthly'),
     ('rent_households', 'property/rent_budget', 'IBGE, PNAD Contínua', 'open data', 'yearly'),
-    ('rents', 'property/rents', 'IBGE, PNAD Contínua', 'open data', 'yearly')
+    ('rents', 'property/rents', 'IBGE, PNAD Contínua', 'open data', 'yearly'),
+    ('company_sanctions', 'sanctions/search', 'CGU, Portal da Transparência (CEIS, CNEP)', 'open data', 'daily'),
+    ('public_contracts', 'contracts/*', 'PNCP, Portal Nacional de Contratações Públicas', 'open data', 'daily'),
+    ('road_accidents', 'roads/*', 'Polícia Rodoviária Federal', 'open data', 'monthly'),
+    ('medicine_prices', 'medicines/prices', 'Anvisa, CMED', 'open data', 'weekly'),
+    ('municipal_economy', 'cities/*, registry/where', 'IBGE, SIDRA', 'open data', 'monthly'),
+    ('cnpj_companies', 'registry/*', 'Receita Federal, CNPJ', 'open data', 'monthly'),
+    ('cnpj_establishments', 'registry/*, registry/*/branches', 'Receita Federal, CNPJ', 'open data', 'monthly'),
+    ('cnpj_activity', 'registry/activity, registry/where', 'Receita Federal, CNPJ', 'open data', 'monthly')
   ) AS m(tbl, endpoints, publisher, terms, refresh)
 )
 SELECT t.tbl AS table_name, m.endpoints, t.n AS rows, t.latest AS data_reaches,

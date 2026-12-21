@@ -36,3 +36,7 @@ LOAD INTO 's3://vent-data/serve/census_housing.parquet' REPLACE AS SELECT * FROM
 LOAD INTO 's3://vent-data/serve/sp_itbi.parquet' REPLACE AS SELECT *, try_cast(cep AS INT) AS cep_id FROM 's3://vent-data/lake/sp_itbi/' ORDER BY cep_id, sold_on;
 LOAD INTO 's3://vent-data/serve/cvm_fund_quotes_by_fund.parquet' REPLACE AS SELECT *, CAST(cnpj AS BIGINT) AS cnpj_id FROM 's3://vent-data/lake/cvm_fund_quotes/' ORDER BY cnpj_id, date;
 LOAD INTO 's3://vent-data/serve/rent_households.parquet' REPLACE AS SELECT * FROM 's3://vent-data/lake/rent_households/' ORDER BY uf, year, household;
+LOAD INTO 's3://vent-data/serve/company_sanctions.parquet' REPLACE AS SELECT * FROM 's3://vent-data/lake/company_sanctions/' ORDER BY cnpj, sanction_id;
+LOAD INTO 's3://vent-data/serve/public_contracts.parquet' REPLACE AS SELECT * FROM 's3://vent-data/lake/public_contracts/' ORDER BY supplier_cnpj, published_on, contract_id;
+LOAD INTO 's3://vent-data/serve/road_accidents.parquet' REPLACE AS SELECT * FROM 's3://vent-data/lake/road_accidents/' ORDER BY uf, date, accident_id;
+LOAD INTO 's3://vent-data/serve/medicine_prices.parquet' REPLACE AS SELECT * FROM 's3://vent-data/lake/medicine_prices/' ORDER BY product, presentation, ggrem;
