@@ -1,0 +1,9 @@
+// f/data/load_ember_electricity: Ember: monthly electricity by country and source (replace).
+// The SQL is a copy of ~/remote/vent-data/pipelines/ember_electricity.sql; change it there, run windmill/gen.py and redeploy.
+import { runPipeline } from "/f/data/basalt.ts";
+
+const SQL = "-- Ember's monthly electricity by country and source: energy generated, its share\n-- and its emissions, for some 90 countries and the regions they add up to.\n-- `aggregate` marks sources that sum others (fossil, clean, renewables, total\n-- generation) and demand, which must not be added to the rest. The file is whole,\n-- so the table is replaced. Ember, CC BY 4.0.\n\nLOAD INTO 's3://vent-data/lake/ember_electricity/' WITH (format = 'delta') REPLACE AS\nSELECT e.\"Area\" AS area,\n       NULLIF(e.\"ISO 3 code\", '') AS iso3,\n       CASE WHEN e.\"Area type\" = 'Region' THEN 'region' ELSE 'country' END AS area_type,\n       CAST(e.\"Date\" AS DATE) AS month,\n       e.\"Electricity source\" AS source,\n       lower(e.\"Is aggregated source\") = 'true' AS aggregate,\n       CAST(NULLIF(e.\"Generation (TWh)\", '') AS DOUBLE) AS twh,\n       CAST(NULLIF(e.\"Share of generation (%)\", '') AS DOUBLE) AS share_pct,\n       CAST(NULLIF(e.\"Emissions (MtCO2e)\", '') AS DOUBLE) AS emissions_mtco2e,\n       CAST(NULLIF(e.\"Emissions intensity (gCO2e/kWh)\", '') AS DOUBLE) AS intensity_gco2e_kwh,\n       NULLIF(e.\"Continent\", '') AS continent,\n       now() AS fetched_at\nFROM (SELECT * FROM 'https://files.ember-energy.org/public-downloads/generation/outputs/release_generation_monthly_global.csv' WITH (format = 'csv', all_varchar = true)) e;\n\nLOAD INTO 's3://vent-data/serve/ember_electricity.parquet' REPLACE AS\nSELECT * FROM 's3://vent-data/lake/ember_electricity/' ORDER BY area, source, month;\n";
+
+export async function main() {
+  return await runPipeline("ember_electricity", SQL, {});
+}

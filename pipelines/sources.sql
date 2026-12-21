@@ -46,6 +46,32 @@ WITH t AS (
   UNION ALL SELECT tbl, n, CAST(as_of AS TIMESTAMP), CAST(as_of AS VARCHAR) FROM 's3://vent-data/serve/cnpj_counts.parquet' WHERE tbl = 'cnpj_companies'
   UNION ALL SELECT tbl, n, CAST(as_of AS TIMESTAMP), CAST(as_of AS VARCHAR) FROM 's3://vent-data/serve/cnpj_counts.parquet' WHERE tbl = 'cnpj_establishments'
   UNION ALL SELECT 'cnpj_activity', count(*), CAST(max(as_of) AS TIMESTAMP), CAST(max(as_of) AS VARCHAR) FROM 's3://vent-data/serve/cnpj_activity.parquet'
+  UNION ALL SELECT 'ons_plant_hours', sum(hours), max(fetched_at), CAST(max(date) AS VARCHAR) FROM 's3://vent-data/serve/ons_plant_days.parquet'
+  UNION ALL SELECT 'ons_plant_days', count(*), max(fetched_at), CAST(max(date) AS VARCHAR) FROM 's3://vent-data/serve/ons_plant_days.parquet'
+  UNION ALL SELECT 'ons_generators', count(*), max(fetched_at), CAST(max(started_on) AS VARCHAR) FROM 's3://vent-data/serve/ons_generators.parquet'
+  UNION ALL SELECT 'ons_power_cost', count(*), max(fetched_at), CAST(max(CAST(time AS DATE)) AS VARCHAR) FROM 's3://vent-data/serve/ons_power_cost.parquet'
+  UNION ALL SELECT 'ons_foreign_exchange', count(*), max(fetched_at), CAST(max(CAST(time AS DATE)) AS VARCHAR) FROM 's3://vent-data/serve/ons_foreign_exchange.parquet'
+  UNION ALL SELECT 'aneel_plants', count(*), max(fetched_at), CAST(max(started_on) AS VARCHAR) FROM 's3://vent-data/serve/aneel_plants.parquet'
+  UNION ALL SELECT 'aneel_tariffs', count(*), max(fetched_at), CAST(max(valid_from) AS VARCHAR) FROM 's3://vent-data/serve/aneel_tariffs.parquet'
+  UNION ALL SELECT 'aneel_flags', count(*), max(fetched_at), CAST(max(month) AS VARCHAR) FROM 's3://vent-data/serve/aneel_flags.parquet'
+  UNION ALL SELECT 'aneel_rooftop', count(*), max(fetched_at), CAST(max(month) AS VARCHAR) FROM 's3://vent-data/serve/aneel_rooftop.parquet'
+  UNION ALL SELECT 'anp_production', count(*), max(fetched_at), CAST(max(month) AS VARCHAR) FROM 's3://vent-data/serve/anp_production.parquet'
+  UNION ALL SELECT 'anp_wells', count(*), max(fetched_at), CAST(max(month) AS VARCHAR) FROM 's3://vent-data/serve/anp_wells.parquet'
+  UNION ALL SELECT 'anp_royalties', count(*), max(fetched_at), CAST(max(accrued_month) AS VARCHAR) FROM 's3://vent-data/serve/anp_royalties.parquet'
+  UNION ALL SELECT 'anp_trade', count(*), max(fetched_at), CAST(max(month) AS VARCHAR) FROM 's3://vent-data/serve/anp_trade.parquet'
+  UNION ALL SELECT 'anp_refining', count(*), max(fetched_at), CAST(max(month) AS VARCHAR) FROM 's3://vent-data/serve/anp_refining.parquet'
+  UNION ALL SELECT 'anp_fuel_sales', count(*), max(fetched_at), CAST(max(month) AS VARCHAR) FROM 's3://vent-data/serve/anp_fuel_sales.parquet'
+  UNION ALL SELECT 'anp_biofuels', count(*), max(fetched_at), CAST(max(month) AS VARCHAR) FROM 's3://vent-data/serve/anp_biofuels.parquet'
+  UNION ALL SELECT 'ember_electricity', count(*), max(fetched_at), CAST(max(month) AS VARCHAR) FROM 's3://vent-data/serve/ember_electricity.parquet'
+  UNION ALL SELECT 'usgs_minerals', count(*), max(fetched_at), CAST(max(edition) AS VARCHAR) FROM 's3://vent-data/serve/usgs_minerals.parquet'
+  UNION ALL SELECT 'usda_psd', count(*), max(fetched_at), CAST(max(updated) AS VARCHAR) FROM 's3://vent-data/serve/usda_psd.parquet'
+  UNION ALL SELECT 'cftc_positions', count(*), max(fetched_at), CAST(max(date) AS VARCHAR) FROM 's3://vent-data/serve/cftc_positions.parquet'
+  UNION ALL SELECT 'conab_prices_weekly', count(*), max(fetched_at), CAST(max(week_start) AS VARCHAR) FROM 's3://vent-data/serve/conab_prices_weekly.parquet'
+  UNION ALL SELECT 'conab_prices_monthly', count(*), max(fetched_at), CAST(max(month) AS VARCHAR) FROM 's3://vent-data/serve/conab_prices_monthly.parquet'
+  UNION ALL SELECT 'conab_crops', count(*), max(fetched_at), CAST(max(crop_year) AS VARCHAR) FROM 's3://vent-data/serve/conab_crops.parquet'
+  UNION ALL SELECT 'conab_crop_surveys', count(*), max(fetched_at), CAST(max(crop_year) AS VARCHAR) FROM 's3://vent-data/serve/conab_crop_surveys.parquet'
+  UNION ALL SELECT 'conab_sugarcane', count(*), max(fetched_at), CAST(max(crop_year) AS VARCHAR) FROM 's3://vent-data/serve/conab_sugarcane.parquet'
+  UNION ALL SELECT 'conab_supply', count(*), max(fetched_at), CAST(max(crop_year) AS VARCHAR) FROM 's3://vent-data/serve/conab_supply.parquet'
 ),
 meta AS (
   SELECT * FROM (VALUES
@@ -88,7 +114,33 @@ meta AS (
     ('municipal_economy', 'cities/*, registry/where', 'IBGE, SIDRA', 'open data', 'monthly'),
     ('cnpj_companies', 'registry/*', 'Receita Federal, CNPJ', 'open data', 'monthly'),
     ('cnpj_establishments', 'registry/*, registry/*/branches', 'Receita Federal, CNPJ', 'open data', 'monthly'),
-    ('cnpj_activity', 'registry/activity, registry/where', 'Receita Federal, CNPJ', 'open data', 'monthly')
+    ('cnpj_activity', 'registry/activity, registry/where', 'Receita Federal, CNPJ', 'open data', 'monthly'),
+    ('ons_plant_hours', 'energy/plant_output', 'ONS', 'open data', 'daily'),
+    ('ons_plant_days', 'energy/top_plants, energy/plant_output', 'ONS', 'open data', 'daily'),
+    ('ons_generators', '(SQL only)', 'ONS', 'open data', 'daily'),
+    ('ons_power_cost', 'energy/power_cost', 'ONS', 'open data', 'daily'),
+    ('ons_foreign_exchange', 'energy/foreign_exchange', 'ONS', 'open data', 'daily'),
+    ('aneel_plants', 'energy/plants', 'ANEEL', 'ODbL', 'weekly'),
+    ('aneel_tariffs', 'energy/tariffs', 'ANEEL', 'ODbL', 'weekly'),
+    ('aneel_flags', 'energy/flags', 'ANEEL', 'ODbL', 'weekly'),
+    ('aneel_rooftop', 'energy/rooftop', 'ANEEL', 'ODbL', 'weekly'),
+    ('anp_production', 'oil/production', 'ANP', 'open data', 'weekly'),
+    ('anp_wells', 'oil/wells', 'ANP', 'open data', 'none'),
+    ('anp_royalties', 'oil/royalties', 'ANP', 'open data', 'monthly'),
+    ('anp_trade', 'oil/trade', 'ANP', 'open data', 'weekly'),
+    ('anp_refining', 'oil/refineries', 'ANP', 'open data', 'weekly'),
+    ('anp_fuel_sales', 'fuel/sales', 'ANP', 'open data', 'weekly'),
+    ('anp_biofuels', 'fuel/biofuels', 'ANP', 'open data', 'weekly'),
+    ('ember_electricity', 'energy/world', 'Ember', 'CC BY 4.0', 'weekly'),
+    ('usgs_minerals', 'minerals/world, minerals/country', 'USGS Mineral Commodity Summaries', 'public domain', 'monthly'),
+    ('usda_psd', 'farm/world', 'USDA PSD', 'public domain', 'weekly'),
+    ('cftc_positions', 'futures/positions', 'CFTC Commitments of Traders', 'public domain', 'weekly'),
+    ('conab_prices_weekly', 'farm/city_prices', 'Conab', 'non-profit, credit', 'daily'),
+    ('conab_prices_monthly', 'farm/prices', 'Conab', 'non-profit, credit', 'daily'),
+    ('conab_crops', 'farm/crops', 'Conab', 'non-profit, credit', 'daily'),
+    ('conab_crop_surveys', '(SQL only)', 'Conab', 'non-profit, credit', 'daily'),
+    ('conab_sugarcane', 'farm/sugarcane', 'Conab', 'non-profit, credit', 'daily'),
+    ('conab_supply', 'farm/supply', 'Conab', 'non-profit, credit', 'daily')
   ) AS m(tbl, endpoints, publisher, terms, refresh)
 )
 SELECT t.tbl AS table_name, m.endpoints, t.n AS rows, t.latest AS data_reaches,

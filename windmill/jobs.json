@@ -324,6 +324,87 @@
   ]
  },
  {
+  "job": "load_ons_plants",
+  "pipeline": "ons_plants",
+  "summary": "ONS: each power plant's output, capacity, cost of power and trade with neighbours (merge).",
+  "schedule": "0 52 9 * * *",
+  "params": [
+   {
+    "name": "months",
+    "type": "number",
+    "default": 2
+   },
+   {
+    "name": "year",
+    "type": "number",
+    "default": 0
+   }
+  ],
+  "tag": "heavy"
+ },
+ {
+  "job": "load_aneel",
+  "pipeline": "aneel",
+  "fetch": "aneel",
+  "summary": "ANEEL: plants, tariffs, tariff flags and rooftop generation, through the relay in Brazil (replace).",
+  "schedule": "0 7 14 * * 1",
+  "tag": "heavy"
+ },
+ {
+  "job": "load_anp_oil_gas",
+  "pipeline": "anp_oil_gas",
+  "fetch": "anp_oil_gas",
+  "summary": "ANP: oil and gas output, refining, trade, fuel sales and biofuels by month (replace).",
+  "schedule": "0 21 7 * * 3"
+ },
+ {
+  "job": "load_anp_royalties",
+  "pipeline": "anp_royalties",
+  "fetch": "anp_royalties",
+  "summary": "ANP: oil royalties due to each city (replace).",
+  "schedule": "0 43 7 12 * *"
+ },
+ {
+  "job": "load_conab",
+  "pipeline": "conab",
+  "summary": "Conab: farm prices (merge), crops, sugarcane and supply (replace).",
+  "schedule": "0 11 13 * * *"
+ },
+ {
+  "job": "load_usda_psd",
+  "pipeline": "usda_psd",
+  "fetch": "usda_psd",
+  "summary": "USDA PSD: world supply and use of farm commodities (replace).",
+  "schedule": "0 17 19 * * 5",
+  "tag": "heavy"
+ },
+ {
+  "job": "load_cftc_positions",
+  "pipeline": "cftc_positions",
+  "summary": "CFTC: weekly positions in US commodity futures (merge).",
+  "schedule": "0 38 22 * * 5",
+  "params": [
+   {
+    "name": "days",
+    "type": "number",
+    "default": 60
+   }
+  ]
+ },
+ {
+  "job": "load_ember_electricity",
+  "pipeline": "ember_electricity",
+  "summary": "Ember: monthly electricity by country and source (replace).",
+  "schedule": "0 26 5 * * 4"
+ },
+ {
+  "job": "load_usgs_minerals",
+  "pipeline": "usgs_minerals",
+  "fetch": "usgs_minerals",
+  "summary": "USGS: minerals mined, refined and held in reserve by country, one edition a year.",
+  "schedule": "0 34 6 17 * *"
+ },
+ {
   "job": "maintain",
   "pipeline": "maintain",
   "summary": "Daily upkeep of the vent-data lake: compaction and vacuum of every table.",
