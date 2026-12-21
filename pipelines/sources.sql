@@ -38,13 +38,14 @@ WITH t AS (
   UNION ALL SELECT 'sp_itbi', count(*), max(fetched_at), CAST(max(paid_month) AS VARCHAR) FROM 's3://vent-data/serve/sp_itbi.parquet'
   UNION ALL SELECT 'rent_households', count(*), max(fetched_at), CAST(max(year) AS VARCHAR) FROM 's3://vent-data/serve/rent_households.parquet'
   UNION ALL SELECT 'rents', count(*), max(fetched_at), CAST(max(year) AS VARCHAR) FROM 's3://vent-data/serve/rents.parquet'
-  UNION ALL SELECT 'company_sanctions', count(*), max(fetched_at), CAST(max(list_day) AS VARCHAR) FROM 's3://vent-data/serve/company_sanctions.parquet'
+  UNION ALL SELECT 'sanctions', count(*), max(fetched_at), CAST(max(list_day) AS VARCHAR) FROM 's3://vent-data/serve/sanctions.parquet'
   UNION ALL SELECT 'public_contracts', count(*), max(fetched_at), CAST(max(published_on) AS VARCHAR) FROM 's3://vent-data/serve/public_contracts.parquet'
   UNION ALL SELECT 'road_accidents', count(*), max(fetched_at), CAST(max(date) AS VARCHAR) FROM 's3://vent-data/serve/road_accidents.parquet'
   UNION ALL SELECT 'medicine_prices', count(*), max(fetched_at), CAST(max(fetched_at) AS VARCHAR) FROM 's3://vent-data/serve/medicine_prices.parquet'
   UNION ALL SELECT 'municipal_economy', count(*), max(fetched_at), CAST(max(year) AS VARCHAR) FROM 's3://vent-data/serve/municipal_economy.parquet'
   UNION ALL SELECT tbl, n, CAST(as_of AS TIMESTAMP), CAST(as_of AS VARCHAR) FROM 's3://vent-data/serve/cnpj_counts.parquet' WHERE tbl = 'cnpj_companies'
   UNION ALL SELECT tbl, n, CAST(as_of AS TIMESTAMP), CAST(as_of AS VARCHAR) FROM 's3://vent-data/serve/cnpj_counts.parquet' WHERE tbl = 'cnpj_establishments'
+  UNION ALL SELECT tbl, n, CAST(as_of AS TIMESTAMP), CAST(as_of AS VARCHAR) FROM 's3://vent-data/serve/cnpj_counts.parquet' WHERE tbl = 'cnpj_partners'
   UNION ALL SELECT 'cnpj_activity', count(*), CAST(max(as_of) AS TIMESTAMP), CAST(max(as_of) AS VARCHAR) FROM 's3://vent-data/serve/cnpj_activity.parquet'
   UNION ALL SELECT 'ons_plant_hours', sum(hours), max(fetched_at), CAST(max(date) AS VARCHAR) FROM 's3://vent-data/serve/ons_plant_days.parquet'
   UNION ALL SELECT 'ons_plant_days', count(*), max(fetched_at), CAST(max(date) AS VARCHAR) FROM 's3://vent-data/serve/ons_plant_days.parquet'
@@ -107,13 +108,14 @@ meta AS (
     ('sp_itbi', 'property/sales, property/prices', 'Prefeitura de São Paulo, ITBI', 'open data', 'monthly'),
     ('rent_households', 'property/rent_budget', 'IBGE, PNAD Contínua', 'open data', 'yearly'),
     ('rents', 'property/rents', 'IBGE, PNAD Contínua', 'open data', 'yearly'),
-    ('company_sanctions', 'sanctions/search', 'CGU, Portal da Transparência (CEIS, CNEP)', 'open data', 'daily'),
+    ('sanctions', 'sanctions/search', 'CGU, Portal da Transparência (CEIS, CNEP)', 'open data', 'daily'),
     ('public_contracts', 'contracts/*', 'PNCP, Portal Nacional de Contratações Públicas', 'open data', 'daily'),
     ('road_accidents', 'roads/*', 'Polícia Rodoviária Federal', 'open data', 'monthly'),
     ('medicine_prices', 'medicines/prices', 'Anvisa, CMED', 'open data', 'weekly'),
     ('municipal_economy', 'cities/*, registry/where', 'IBGE, SIDRA', 'open data', 'monthly'),
     ('cnpj_companies', 'registry/*', 'Receita Federal, CNPJ', 'open data', 'monthly'),
     ('cnpj_establishments', 'registry/*, registry/*/branches', 'Receita Federal, CNPJ', 'open data', 'monthly'),
+    ('cnpj_partners', 'registry/*/partners, registry/partner', 'Receita Federal, CNPJ', 'open data', 'monthly'),
     ('cnpj_activity', 'registry/activity, registry/where', 'Receita Federal, CNPJ', 'open data', 'monthly'),
     ('ons_plant_hours', 'energy/plant_output', 'ONS', 'open data', 'daily'),
     ('ons_plant_days', 'energy/top_plants, energy/plant_output', 'ONS', 'open data', 'daily'),

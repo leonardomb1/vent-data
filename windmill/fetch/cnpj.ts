@@ -1,5 +1,5 @@
 /** The newest month of the Receita Federal's CNPJ files (CNPJ_MONTH, YYYY-MM,
- * takes another), all but the partners' (Socios): the site's public share,
+ * takes another): the site's public share,
  * listed and read over WebDAV, 32 MiB pieces and twelve at a time, as each
  * connection gets half a megabyte a second. Some 7 GB. */
 async function prepare(): Promise<{ params: Record<string, string | number>; clean: string[] }> {
@@ -16,8 +16,8 @@ async function prepare(): Promise<{ params: Record<string, string | number>; cle
     }));
   };
   const month = process.env.CNPJ_MONTH ?? (await list("")).map((e) => e.name).filter((n) => /^\d{4}-\d\d$/.test(n)).sort().pop();
-  const files = (await list(`${month}/`)).filter((f) => f.name.endsWith(".zip") && !f.name.startsWith("Socios"));
-  if (files.length !== 27) throw new Error(`CNPJ ${month} has ${files.length} files, not the 27 expected: not all there yet, or the layout changed`);
+  const files = (await list(`${month}/`)).filter((f) => f.name.endsWith(".zip"));
+  if (files.length !== 37) throw new Error(`CNPJ ${month} has ${files.length} files, not the 37 expected: not all there yet, or the layout changed`);
   const dir = `/tmp/vent_data_cnpj_${process.pid}`;
   await mkdir(`${dir}/stage`, { recursive: true });
   const piece = 32 << 20;

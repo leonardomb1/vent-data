@@ -3,8 +3,9 @@
 -- who buys (the body, its city), from whom (`supplier_cnpj`; `supplier_root`, its
 -- first 8 characters, is the key of cnpj_companies), what for, how much and for
 -- how long. Merged by the portal's control number, so a contract amended is
--- replaced by its last form. A supplier who is a person is kept as such without
--- name or CPF, and a CPF written in a company's name is dropped. Values are as each body typed them, a slip of a few zeros
+-- replaced by its last form. `supplier_id` is a company's CNPJ, a person's CPF
+-- (`supplier_kind` PF) or a foreigner's own number (PE), as published.
+-- Values are as each body typed them, a slip of a few zeros
 -- included: look at the median beside the sum. Data from the PNCP's open API.
 
 -- The contracts as JSON lines, fetched by windmill/fetch/public_contracts.ts.
@@ -22,7 +23,8 @@ SELECT json_get(rec, 'numeroControlePNCP') AS contract_id,
        json_get(rec, 'tipoPessoa') AS supplier_kind,
        CASE WHEN json_get(rec, 'tipoPessoa') = 'PJ' THEN json_get(rec, 'niFornecedor') END AS supplier_cnpj,
        CASE WHEN json_get(rec, 'tipoPessoa') = 'PJ' THEN substr(json_get(rec, 'niFornecedor'), 1, 8) END AS supplier_root,
-       CASE WHEN json_get(rec, 'tipoPessoa') = 'PJ' THEN trim(regexp_replace(json_get(rec, 'nomeRazaoSocialFornecedor'), '[ -]*(CPF)?[ :]*([0-9]{11,}|[0-9]{3}\.[0-9]{3}\.[0-9]{3}-[0-9]{2})', '', 'g')) END AS supplier,
+       json_get(rec, 'niFornecedor') AS supplier_id,
+       trim(json_get(rec, 'nomeRazaoSocialFornecedor')) AS supplier,
        json_get(rec, 'tipoContrato.nome') AS kind,
        json_get(rec, 'categoriaProcesso.nome') AS category,
        json_get(rec, 'objetoContrato') AS subject,
@@ -44,4 +46,4 @@ QUALIFY row_number() OVER (PARTITION BY json_get(rec, 'numeroControlePNCP') ORDE
 -- The serving snapshot vent reads: one Parquet file, replaced at once, sorted by
 -- supplier, so a company's contracts are read from a few row groups.
 LOAD INTO 's3://vent-data/serve/public_contracts.parquet' REPLACE AS
-SELECT * FROM 's3://vent-data/lake/public_contracts/' ORDER BY supplier_cnpj, published_on, contract_id;
+SELECT * FROM 's3://vent-data/lake/public_contracts/' ORDER BY supplier_id, published_on, contract_id;

@@ -266,7 +266,7 @@
   "job": "load_cnpj",
   "pipeline": "cnpj",
   "fetch": "cnpj",
-  "summary": "Receita Federal's company registry (CNPJ): companies, establishments, activity by city (monthly, 7 GB; replace).",
+  "summary": "Receita Federal's company registry (CNPJ): companies, establishments, partners, activity by city (monthly, 7 GB; replace).",
   "schedule": "0 37 1 18 * *",
   "tag": "heavy",
   "basalt_flags": [
@@ -277,10 +277,10 @@
   ]
  },
  {
-  "job": "load_company_sanctions",
-  "pipeline": "company_sanctions",
-  "fetch": "company_sanctions",
-  "summary": "Companies barred from public contracts or fined for corruption, CEIS and CNEP (daily; replace).",
+  "job": "load_sanctions",
+  "pipeline": "sanctions",
+  "fetch": "sanctions",
+  "summary": "Companies and people barred from public contracts or fined for corruption, CEIS and CNEP (daily; replace).",
   "schedule": "0 17 15 * * *"
  },
  {
