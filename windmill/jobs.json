@@ -60,7 +60,14 @@
     "type": "number",
     "default": 2
    }
-  ]
+  ],
+  "basalt_flags": [
+   "--op-memory",
+   "2GiB",
+   "--spill-cap",
+   "20GiB"
+  ],
+  "tag": "heavy"
  },
  {
   "job": "load_cvm_fund_registry",

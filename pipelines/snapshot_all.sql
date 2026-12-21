@@ -34,3 +34,4 @@ LOAD INTO 's3://vent-data/serve/bcb_real_estate.parquet' REPLACE AS SELECT * FRO
 LOAD INTO 's3://vent-data/serve/sinapi.parquet' REPLACE AS SELECT * FROM 's3://vent-data/lake/sinapi/' ORDER BY state_id, month;
 LOAD INTO 's3://vent-data/serve/census_housing.parquet' REPLACE AS SELECT * FROM 's3://vent-data/lake/census_housing/' ORDER BY municipality_id, situation, home_type;
 LOAD INTO 's3://vent-data/serve/sp_itbi.parquet' REPLACE AS SELECT *, try_cast(cep AS INT) AS cep_id FROM 's3://vent-data/lake/sp_itbi/' ORDER BY cep_id, sold_on;
+LOAD INTO 's3://vent-data/serve/cvm_fund_quotes_by_fund.parquet' REPLACE AS SELECT *, CAST(cnpj AS BIGINT) AS cnpj_id FROM 's3://vent-data/lake/cvm_fund_quotes/' ORDER BY cnpj_id, date;

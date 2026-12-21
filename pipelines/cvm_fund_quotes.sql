@@ -40,7 +40,52 @@ FOR EACH ROW OF (
                              ORDER BY CASE WHEN TP_FUNDO_CLASSE = 'FI' THEN 1 ELSE 0 END, CAST(VL_PATRIM_LIQ AS DECIMAL(20, 2)) DESC) = 1;
 END FOR;
 
--- The serving snapshot vent reads: one Parquet file, rewritten whole after the
+-- The serving snapshots vent reads: Parquet files, each rewritten whole after the
 -- merge (an R2 object is replaced at once, so a reader sees the old file or the
 -- new one).
 LOAD INTO 's3://vent-data/serve/cvm_fund_quotes.parquet' REPLACE AS SELECT * FROM 's3://vent-data/lake/cvm_fund_quotes/';
+
+-- The same quotes sorted by fund, with the CNPJ as a number too (`cnpj_id`): one
+-- fund's history is then in one or two row groups, where the file above, in the
+-- order the months came, is read for one day of every fund.
+LOAD INTO 's3://vent-data/serve/cvm_fund_quotes_by_fund.parquet' REPLACE AS
+SELECT *, CAST(cnpj AS BIGINT) AS cnpj_id FROM 's3://vent-data/lake/cvm_fund_quotes/'
+ORDER BY cnpj_id, date;
+
+-- What funds/<cnpj> answers, one row a class, put together here so a request reads
+-- one small file: the class and its fund from the registry, its managers and
+-- providers, and its latest report of the last 45 days.
+LOAD INTO 's3://vent-data/serve/cvm_fund_pages.parquet' REPLACE AS
+WITH c AS (
+  SELECT * FROM 's3://vent-data/serve/cvm_fund_classes.parquet'
+),
+latest AS (
+  SELECT cnpj, date, quota, net_assets, shareholders
+  FROM 's3://vent-data/serve/cvm_fund_quotes.parquet'
+  WHERE subclass = '' AND date >= current_date - INTERVAL 45 DAY
+  QUALIFY row_number() OVER (PARTITION BY cnpj ORDER BY date DESC) = 1
+),
+managers AS (
+  SELECT m.fund_id, string_agg(coalesce(m.manager, 'natural person (PF)'), '; ' ORDER BY m.manager) AS managers
+  FROM 's3://vent-data/serve/cvm_fund_managers.parquet' m
+  WHERE m.fund_id IN (SELECT fund_id FROM c)
+  GROUP BY m.fund_id
+),
+providers AS (
+  SELECT p.class_id,
+         string_agg(CASE WHEN p.role = 'custodian' THEN p.provider END, '; ' ORDER BY p.provider) AS custodians,
+         string_agg(CASE WHEN p.role = 'controller' THEN p.provider END, '; ' ORDER BY p.provider) AS controllers
+  FROM 's3://vent-data/serve/cvm_fund_class_providers.parquet' p
+  WHERE p.class_id IN (SELECT class_id FROM c)
+  GROUP BY p.class_id
+)
+SELECT c.cnpj, c.name, c.class_type, c.classification, c.anbima_classification, c.benchmark,
+       c.status, c.status_since, c.started_on, c.target_investors, c.exclusive, c.structure,
+       f.cnpj AS fund_cnpj, f.name AS fund_name, f.administrator, mg.managers, pr.custodians, pr.controllers,
+       c.auditor, l.date AS quote_date, l.quota, l.net_assets, l.shareholders
+FROM c
+LEFT JOIN 's3://vent-data/serve/cvm_funds.parquet' f ON f.fund_id = c.fund_id
+LEFT JOIN managers mg ON mg.fund_id = c.fund_id
+LEFT JOIN providers pr ON pr.class_id = c.class_id
+LEFT JOIN latest l ON l.cnpj = c.cnpj
+ORDER BY c.cnpj;
