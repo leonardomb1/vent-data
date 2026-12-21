@@ -13,6 +13,4 @@ is, where it comes from and whether it may be sold.
   and status. A dataset whose `commercial` is `no` or `check` is not sold until
   its licence is settled.
 - `run.sh NAME [-p k=v ...]`: runs one pipeline from this host with the R2
-  writer's keys from `../vent-sample/r2/writer.env` in the environment.
-
-Pipelines started as `vent-sample/ingest` (2026-12-17).
+  writer's keys from `r2/writer.env` (not in git) in the environment.

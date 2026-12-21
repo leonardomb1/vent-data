@@ -20,7 +20,7 @@ if [ $# = 0 ] && [ -f "windmill/fetch/$name.ts" ]; then
   done <<< "$got"
 fi
 set -a
-. ../vent-sample/r2/writer.env
+. r2/writer.env
 set +a
 ~/bin/basalt check "pipelines/$name.sql" "$@"
 ~/bin/basalt run "pipelines/$name.sql" "$@"
