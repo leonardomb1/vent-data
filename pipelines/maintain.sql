@@ -78,6 +78,7 @@ CALL delta_optimize('s3://vent-data/lake/us_treasury_yields/');
 CALL delta_optimize('s3://vent-data/lake/us_federal_debt/');
 CALL delta_optimize('s3://vent-data/lake/us_federal_budget/');
 CALL delta_optimize('s3://vent-data/lake/ecb_fx/');
+CALL delta_optimize('s3://vent-data/lake/us_labor_data/');
 
 CALL delta_vacuum('s3://vent-data/lake/capitals/');
 CALL delta_vacuum('s3://vent-data/lake/bcb_series/');
@@ -153,3 +154,4 @@ CALL delta_vacuum('s3://vent-data/lake/us_treasury_yields/');
 CALL delta_vacuum('s3://vent-data/lake/us_federal_debt/');
 CALL delta_vacuum('s3://vent-data/lake/us_federal_budget/');
 CALL delta_vacuum('s3://vent-data/lake/ecb_fx/');
+CALL delta_vacuum('s3://vent-data/lake/us_labor_data/');

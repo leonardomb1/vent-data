@@ -512,6 +512,13 @@
   "tag": "heavy"
  },
  {
+  "job": "load_us_labor",
+  "pipeline": "us_labor",
+  "fetch": "us_labor",
+  "summary": "BLS: US prices, unemployment, jobs and pay (merge).",
+  "schedule": "0 58 12 * * 1-5"
+ },
+ {
   "job": "maintain",
   "pipeline": "maintain",
   "summary": "Daily upkeep of the vent-data lake: compaction and vacuum of every table.",

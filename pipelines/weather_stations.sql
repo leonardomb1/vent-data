@@ -4,7 +4,7 @@
 --   weather_station_days  each station's day: temperature, humidity, wind, pressure
 -- A day is the station's own, by the sun: UTC moved by its longitude, 15 degrees an
 -- hour. Readings NOAA flags as suspect or wrong are left out, and so are
--- temperatures outside -95 to 60 °C or over 30 °C from the middle one of the
+-- temperatures outside -95 to 60 °C or over 30 °C from the average of the
 -- station's day, faults NOAA lets through; `readings` says how many made the day, and few
 -- make a poor maximum or minimum. Rain is not here: stations report it over
 -- periods that overlap, and most outside the US not at all (climate_days has it).
@@ -33,7 +33,7 @@ WITH r AS (
   FROM '${dir}/readings/' o
 ),
 middle AS (
-  SELECT station_id, date, median(t) AS t FROM r GROUP BY station_id, date
+  SELECT station_id, date, avg(t) AS t FROM r GROUP BY station_id, date
 ),
 k AS (
   SELECT r.station_id, r.date, r.h, r.w, r.p, CASE WHEN abs(r.t - m.t) <= 30 THEN r.t END AS t
