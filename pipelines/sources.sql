@@ -36,6 +36,8 @@ WITH t AS (
   UNION ALL SELECT 'sinapi', count(*), max(fetched_at), CAST(max(month) AS VARCHAR) FROM 's3://vent-data/serve/sinapi.parquet'
   UNION ALL SELECT 'census_housing', count(*), max(fetched_at), CAST('2022' AS VARCHAR) FROM 's3://vent-data/serve/census_housing.parquet'
   UNION ALL SELECT 'sp_itbi', count(*), max(fetched_at), CAST(max(paid_month) AS VARCHAR) FROM 's3://vent-data/serve/sp_itbi.parquet'
+  UNION ALL SELECT 'rent_households', count(*), max(fetched_at), CAST(max(year) AS VARCHAR) FROM 's3://vent-data/serve/rent_households.parquet'
+  UNION ALL SELECT 'rents', count(*), max(fetched_at), CAST(max(year) AS VARCHAR) FROM 's3://vent-data/serve/rents.parquet'
 ),
 meta AS (
   SELECT * FROM (VALUES
@@ -68,7 +70,9 @@ meta AS (
     ('bcb_real_estate', 'property/market', 'Banco Central do Brasil, mercado imobiliário (Olinda)', 'open data', 'monthly'),
     ('sinapi', 'property/building_cost', 'IBGE, SINAPI', 'open data', 'monthly'),
     ('census_housing', 'property/cities', 'IBGE, Censo 2022', 'open data', 'once a decade'),
-    ('sp_itbi', 'property/sales, property/prices', 'Prefeitura de São Paulo, ITBI', 'open data', 'monthly')
+    ('sp_itbi', 'property/sales, property/prices', 'Prefeitura de São Paulo, ITBI', 'open data', 'monthly'),
+    ('rent_households', 'property/rent_budget', 'IBGE, PNAD Contínua', 'open data', 'yearly'),
+    ('rents', 'property/rents', 'IBGE, PNAD Contínua', 'open data', 'yearly')
   ) AS m(tbl, endpoints, publisher, terms, refresh)
 )
 SELECT t.tbl AS table_name, m.endpoints, t.n AS rows, t.latest AS data_reaches,

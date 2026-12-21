@@ -37,6 +37,7 @@ CALL delta_optimize('s3://vent-data/lake/bcb_real_estate/');
 CALL delta_optimize('s3://vent-data/lake/sinapi/');
 CALL delta_optimize('s3://vent-data/lake/census_housing/');
 CALL delta_optimize('s3://vent-data/lake/sp_itbi/');
+CALL delta_optimize('s3://vent-data/lake/rent_households/');
 
 CALL delta_vacuum('s3://vent-data/lake/capitals/');
 CALL delta_vacuum('s3://vent-data/lake/bcb_series/');
@@ -71,3 +72,4 @@ CALL delta_vacuum('s3://vent-data/lake/bcb_real_estate/');
 CALL delta_vacuum('s3://vent-data/lake/sinapi/');
 CALL delta_vacuum('s3://vent-data/lake/census_housing/');
 CALL delta_vacuum('s3://vent-data/lake/sp_itbi/');
+CALL delta_vacuum('s3://vent-data/lake/rent_households/');
