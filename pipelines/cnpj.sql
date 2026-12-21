@@ -139,6 +139,15 @@ END FOR;
 LOAD INTO 's3://vent-data/serve/cnpj_companies.parquet' REPLACE AS
 SELECT * FROM '${dir}/stage/whole_companies_*.parquet' ORDER BY cnpj_root;
 
+-- The same by name, to find a company by it: `name` is the company's without the
+-- number a newer sole trader's starts with (12.345.678 MARIA DA SILVA). Companies
+-- (`person` 0) come first, sole traders (1) after, so either is read alone.
+LOAD INTO 's3://vent-data/serve/cnpj_companies_by_name.parquet' REPLACE AS
+SELECT regexp_replace(company, '^[0-9]{2}\.[0-9]{3}\.[0-9]{3} ', '') AS name,
+       cnpj_root, CAST(is_person AS INT) AS person, nature, capital_brl, size, simples, mei, as_of
+FROM '${dir}/stage/whole_companies_*.parquet' WHERE company IS NOT NULL
+ORDER BY person, name, cnpj_root;
+
 LOAD INTO 's3://vent-data/serve/cnpj_establishments.parquet' REPLACE AS
 SELECT * FROM '${dir}/stage/whole_establishments_*.parquet' ORDER BY cnpj;
 
