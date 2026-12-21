@@ -19,6 +19,12 @@ const SHA256 = "b6335252c36fd0848e6a9d0d6a6224c4e1ce81e90bfd5b6d26c6ae40922ab017
 const DIR = `/tmp/windmill/cache/basalt/${VERSION}`;
 const R2_ENDPOINT = "https://b901efb351651d45aab5fd7cd56fb105.r2.cloudflarestorage.com";
 
+/** A run that could not connect to a source is run again, up to RUNS times in
+ * all: some government sites fail a TLS handshake now and then. Every pipeline
+ * merges or replaces, so a second run repeats no row. */
+const RUNS = 5;
+const NOT_REACHED = /TlsInitializationFailed|ConnectionRefused|ConnectionResetByPeer|ConnectionTimedOut|UnknownHostName|TemporaryNameServerFailure/;
+
 export type Metrics = {
   rows_read: number;
   rows_written: number;
@@ -108,7 +114,12 @@ export async function runPipeline(name: string, sql: string, params: Record<stri
     for (const [k, v] of Object.entries(params)) p.push("-p", `${k}=${v}`);
     const c = await spawn(bin, ["check", file, ...p], env);
     if (c.code !== 0) throw new Error(`basalt check ${name} (exit ${c.code}): ${firstError(c.stderr)}`);
-    const r = await spawn(bin, ["run", file, ...p, ...flags, "--log-format", "json"], env);
+    let r = await spawn(bin, ["run", file, ...p, ...flags, "--log-format", "json"], env);
+    for (let again = 1; r.code !== 0 && again < RUNS && NOT_REACHED.test(firstError(r.stderr)); again++) {
+      console.log(`run ${again} did not reach its source, trying again: ${firstError(r.stderr).slice(0, 300)}`);
+      await Bun.sleep(5000 * again);
+      r = await spawn(bin, ["run", file, ...p, ...flags, "--log-format", "json"], env);
+    }
     if (r.code !== 0) throw new Error(`basalt run ${name} (exit ${r.code}): ${firstError(r.stderr)}`);
     const m = metricsFrom(r.stderr);
     if (!m) throw new Error(`basalt run ${name} wrote no run_complete summary`);

@@ -26,3 +26,11 @@ LOAD INTO 's3://vent-data/serve/weather_daily.parquet' REPLACE AS SELECT * FROM 
 LOAD INTO 's3://vent-data/serve/air_hourly.parquet' REPLACE AS SELECT * FROM 's3://vent-data/lake/air_hourly/';
 LOAD INTO 's3://vent-data/serve/crypto.parquet' REPLACE AS SELECT * FROM 's3://vent-data/lake/crypto/';
 LOAD INTO 's3://vent-data/serve/holidays.parquet' REPLACE AS SELECT * FROM 's3://vent-data/lake/holidays/';
+LOAD INTO 's3://vent-data/serve/municipalities.parquet' REPLACE AS SELECT * FROM 's3://vent-data/lake/municipalities/' ORDER BY municipality_id;
+LOAD INTO 's3://vent-data/serve/estban_real_estate.parquet' REPLACE AS SELECT * FROM 's3://vent-data/lake/estban_real_estate/' ORDER BY municipality_id, month;
+LOAD INTO 's3://vent-data/serve/mcmv_financing.parquet' REPLACE AS SELECT * FROM 's3://vent-data/lake/mcmv_financing/' ORDER BY municipality_id, year;
+LOAD INTO 's3://vent-data/serve/mcmv_projects.parquet' REPLACE AS SELECT * FROM 's3://vent-data/lake/mcmv_projects/' ORDER BY municipality_id, signed_on;
+LOAD INTO 's3://vent-data/serve/bcb_real_estate.parquet' REPLACE AS SELECT * FROM 's3://vent-data/lake/bcb_real_estate/' ORDER BY uf, series, month_end;
+LOAD INTO 's3://vent-data/serve/sinapi.parquet' REPLACE AS SELECT * FROM 's3://vent-data/lake/sinapi/' ORDER BY state_id, month;
+LOAD INTO 's3://vent-data/serve/census_housing.parquet' REPLACE AS SELECT * FROM 's3://vent-data/lake/census_housing/' ORDER BY municipality_id, situation, home_type;
+LOAD INTO 's3://vent-data/serve/sp_itbi.parquet' REPLACE AS SELECT *, try_cast(cep AS INT) AS cep_id FROM 's3://vent-data/lake/sp_itbi/' ORDER BY cep_id, sold_on;

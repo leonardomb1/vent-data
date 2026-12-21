@@ -1,6 +1,9 @@
 """Writes the Windmill job scripts f/data/<job>.ts from ../pipelines/<pipeline>.sql:
 each embeds its pipeline's SQL and hands it to f/data/basalt's runPipeline with
-the job's parameters. jobs.json lists the jobs, their schedules and arguments.
+the job's parameters. jobs.json lists the jobs, their schedules and arguments. A
+job with `fetch` first runs prepare() of fetch/<fetch>.ts, which downloads a file
+and answers the pipeline's parameters and what to delete after the run (run.sh
+runs the same step by hand).
 Run it after changing a pipeline, then redeploy the scripts it rewrote. Run with
 python3 -I from anywhere."""
 
@@ -16,13 +19,25 @@ for job in json.loads((here / "jobs.json").read_text()):
     sig = ", ".join(f"{p['name']}: {p['type']} = {json.dumps(p['default'])}" for p in params)
     args = "{ " + ", ".join(p["name"] for p in params) + " }" if params else "{}"
     flags = ", " + json.dumps(job["basalt_flags"]) if job.get("basalt_flags") else ""
+    fetch = (here / "fetch" / f"{job['fetch']}.ts").read_text() if job.get("fetch") else ""
+    body = f'  return await runPipeline("{job["pipeline"]}", SQL, {args}{flags});\n'
+    if fetch:
+        body = (
+            "  const got = await prepare();\n"
+            "  try {\n"
+            f'    return await runPipeline("{job["pipeline"]}", SQL, got.params{flags});\n'
+            "  } finally {\n"
+            "    for (const f of got.clean) await rm(f, { recursive: true, force: true });\n"
+            "  }\n"
+        )
     text = (
         f"// f/data/{job['job']}: {job['summary']}\n"
         f"// The SQL is a copy of ~/remote/vent-data/pipelines/{job['pipeline']}.sql; change it there, run windmill/gen.py and redeploy.\n"
-        'import { runPipeline } from "/f/data/basalt.ts";\n\n'
+        'import { runPipeline } from "/f/data/basalt.ts";\n'
+        + ('import { rm } from "node:fs/promises";\n\n' + fetch if fetch else "") + "\n"
         f"const SQL = {json.dumps(sql, ensure_ascii=False)};\n\n"
         f"export async function main({sig}) {{\n"
-        f'  return await runPipeline("{job["pipeline"]}", SQL, {args}{flags});\n'
+        f"{body}"
         "}\n"
     )
     out = here / "jobs" / f"{job['job']}.ts"

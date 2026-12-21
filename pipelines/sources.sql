@@ -28,6 +28,14 @@ WITH t AS (
   UNION ALL SELECT 'weather_daily', count(*), max(fetched_at), CAST(max(date) AS VARCHAR) FROM 's3://vent-data/serve/weather_daily.parquet'
   UNION ALL SELECT 'air_hourly', count(*), max(fetched_at), CAST(max(time) AS VARCHAR) FROM 's3://vent-data/serve/air_hourly.parquet'
   UNION ALL SELECT 'holidays', count(*), max(fetched_at), CAST(max(date) AS VARCHAR) FROM 's3://vent-data/serve/holidays.parquet'
+  UNION ALL SELECT 'municipalities', count(*), max(fetched_at), CAST(max(fetched_at) AS VARCHAR) FROM 's3://vent-data/serve/municipalities.parquet'
+  UNION ALL SELECT 'estban_real_estate', count(*), max(fetched_at), CAST(max(month) AS VARCHAR) FROM 's3://vent-data/serve/estban_real_estate.parquet'
+  UNION ALL SELECT 'mcmv_financing', count(*), max(fetched_at), CAST(max(as_of) AS VARCHAR) FROM 's3://vent-data/serve/mcmv_financing.parquet'
+  UNION ALL SELECT 'mcmv_projects', count(*), max(fetched_at), CAST(max(signed_on) AS VARCHAR) FROM 's3://vent-data/serve/mcmv_projects.parquet'
+  UNION ALL SELECT 'bcb_real_estate', count(*), max(fetched_at), CAST(max(month_end) AS VARCHAR) FROM 's3://vent-data/serve/bcb_real_estate.parquet'
+  UNION ALL SELECT 'sinapi', count(*), max(fetched_at), CAST(max(month) AS VARCHAR) FROM 's3://vent-data/serve/sinapi.parquet'
+  UNION ALL SELECT 'census_housing', count(*), max(fetched_at), CAST('2022' AS VARCHAR) FROM 's3://vent-data/serve/census_housing.parquet'
+  UNION ALL SELECT 'sp_itbi', count(*), max(fetched_at), CAST(max(paid_month) AS VARCHAR) FROM 's3://vent-data/serve/sp_itbi.parquet'
 ),
 meta AS (
   SELECT * FROM (VALUES
@@ -52,7 +60,15 @@ meta AS (
     ('weather_hourly', 'weather/forecast', 'Open-Meteo', 'CC BY 4.0', 'hourly'),
     ('weather_daily', 'weather/history, energy/heat*', 'Open-Meteo (ERA5)', 'CC BY 4.0', 'daily'),
     ('air_hourly', 'air/now', 'Open-Meteo (CAMS)', 'CC BY 4.0', 'hourly'),
-    ('holidays', 'calendar/holidays', 'BrasilAPI', 'open data', 'monthly')
+    ('holidays', 'calendar/holidays', 'BrasilAPI', 'open data', 'monthly'),
+    ('municipalities', 'property/cities', 'IBGE, localidades', 'open data', 'monthly'),
+    ('estban_real_estate', 'property/cities, property/credit', 'Banco Central do Brasil, ESTBAN', 'open data', 'monthly'),
+    ('mcmv_financing', 'property/cities', 'Ministério das Cidades, Minha Casa Minha Vida', 'open data', 'monthly'),
+    ('mcmv_projects', 'property/projects', 'Ministério das Cidades, Minha Casa Minha Vida', 'open data', 'monthly'),
+    ('bcb_real_estate', 'property/market', 'Banco Central do Brasil, mercado imobiliário (Olinda)', 'open data', 'monthly'),
+    ('sinapi', 'property/building_cost', 'IBGE, SINAPI', 'open data', 'monthly'),
+    ('census_housing', 'property/cities', 'IBGE, Censo 2022', 'open data', 'once a decade'),
+    ('sp_itbi', 'property/sales, property/prices', 'Prefeitura de São Paulo, ITBI', 'open data', 'monthly')
   ) AS m(tbl, endpoints, publisher, terms, refresh)
 )
 SELECT t.tbl AS table_name, m.endpoints, t.n AS rows, t.latest AS data_reaches,
