@@ -64,3 +64,12 @@ LOAD INTO 's3://vent-data/serve/conab_crops.parquet' REPLACE AS SELECT * FROM 's
 LOAD INTO 's3://vent-data/serve/conab_crop_surveys.parquet' REPLACE AS SELECT * FROM 's3://vent-data/lake/conab_crop_surveys/' ORDER BY product, uf, crop_year, harvest, survey;
 LOAD INTO 's3://vent-data/serve/conab_sugarcane.parquet' REPLACE AS SELECT * FROM 's3://vent-data/lake/conab_sugarcane/' ORDER BY uf, crop_year;
 LOAD INTO 's3://vent-data/serve/conab_supply.parquet' REPLACE AS SELECT * FROM 's3://vent-data/lake/conab_supply/' ORDER BY product, crop_year;
+LOAD INTO 's3://vent-data/serve/us_home_prices.parquet' REPLACE AS SELECT * FROM 's3://vent-data/lake/us_home_prices/' ORDER BY level, place, kind, sales, frequency, date;
+LOAD INTO 's3://vent-data/serve/us_population.parquet' REPLACE AS SELECT * FROM 's3://vent-data/lake/us_population/' ORDER BY level, fips, year;
+LOAD INTO 's3://vent-data/serve/us_banks.parquet' REPLACE AS SELECT * FROM 's3://vent-data/lake/us_banks/' ORDER BY cert;
+LOAD INTO 's3://vent-data/serve/us_disasters.parquet' REPLACE AS SELECT * FROM 's3://vent-data/lake/us_disasters/' ORDER BY declared_on, disaster, state, area;
+LOAD INTO 's3://vent-data/serve/us_recalls.parquet' REPLACE AS SELECT * FROM 's3://vent-data/lake/us_recalls/' ORDER BY reported_on, recall_id;
+LOAD INTO 's3://vent-data/serve/us_treasury_yields.parquet' REPLACE AS SELECT * FROM 's3://vent-data/lake/us_treasury_yields/' ORDER BY date, months;
+LOAD INTO 's3://vent-data/serve/us_federal_debt.parquet' REPLACE AS SELECT * FROM 's3://vent-data/lake/us_federal_debt/' ORDER BY date;
+LOAD INTO 's3://vent-data/serve/us_federal_budget.parquet' REPLACE AS SELECT * FROM 's3://vent-data/lake/us_federal_budget/' ORDER BY month, flow, category;
+LOAD INTO 's3://vent-data/serve/ecb_fx.parquet' REPLACE AS SELECT * FROM 's3://vent-data/lake/ecb_fx/' ORDER BY currency, date;

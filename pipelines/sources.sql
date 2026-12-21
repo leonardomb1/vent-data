@@ -77,6 +77,23 @@ WITH t AS (
   UNION ALL SELECT 'trade_products', count(*), max(fetched_at), CAST(max(month) AS VARCHAR) FROM 's3://vent-data/serve/trade_products.parquet'
   UNION ALL SELECT 'trade_states', count(*), max(fetched_at), CAST(max(month) AS VARCHAR) FROM 's3://vent-data/serve/trade_states.parquet'
   UNION ALL SELECT 'trade_cities', (SELECT count(*) FROM 's3://vent-data/serve/trade_cities/'), max(fetched_at), CAST(max(month) AS VARCHAR) FROM 's3://vent-data/serve/trade_states.parquet'
+  UNION ALL SELECT 'eia_data', count(*), max(fetched_at), CAST(max(CASE WHEN date <= current_date THEN date END) AS VARCHAR) FROM 's3://vent-data/serve/eia_data.parquet'
+  UNION ALL SELECT 'us_bea_data', count(*), max(fetched_at), CAST(max(date) AS VARCHAR) FROM 's3://vent-data/serve/us_bea_data.parquet'
+  UNION ALL SELECT 'us_fed_data', count(*), max(fetched_at), CAST(max(date) AS VARCHAR) FROM 's3://vent-data/serve/us_fed_data.parquet'
+  UNION ALL SELECT 'us_treasury_yields', count(*), max(fetched_at), CAST(max(date) AS VARCHAR) FROM 's3://vent-data/serve/us_treasury_yields.parquet'
+  UNION ALL SELECT 'us_federal_debt', count(*), max(fetched_at), CAST(max(date) AS VARCHAR) FROM 's3://vent-data/serve/us_federal_debt.parquet'
+  UNION ALL SELECT 'us_federal_budget', count(*), max(fetched_at), CAST(max(month) AS VARCHAR) FROM 's3://vent-data/serve/us_federal_budget.parquet'
+  UNION ALL SELECT 'us_home_prices', count(*), max(fetched_at), CAST(max(date) AS VARCHAR) FROM 's3://vent-data/serve/us_home_prices.parquet'
+  UNION ALL SELECT 'us_population', count(*), max(fetched_at), CAST(max(year) AS VARCHAR) FROM 's3://vent-data/serve/us_population.parquet'
+  UNION ALL SELECT 'us_banks', count(*), max(fetched_at), CAST(max(report_date) AS VARCHAR) FROM 's3://vent-data/serve/us_banks.parquet'
+  UNION ALL SELECT 'us_disasters', count(*), max(fetched_at), CAST(max(declared_on) AS VARCHAR) FROM 's3://vent-data/serve/us_disasters.parquet'
+  UNION ALL SELECT 'us_recalls', count(*), max(fetched_at), CAST(max(reported_on) AS VARCHAR) FROM 's3://vent-data/serve/us_recalls.parquet'
+  UNION ALL SELECT 'wdi_data', count(*), max(fetched_at), CAST(max(year) AS VARCHAR) FROM 's3://vent-data/serve/wdi_data.parquet'
+  UNION ALL SELECT 'ecb_fx', count(*), max(fetched_at), CAST(max(date) AS VARCHAR) FROM 's3://vent-data/serve/ecb_fx.parquet'
+  UNION ALL SELECT 'fao_production', count(*), max(fetched_at), CAST(max(year) AS VARCHAR) FROM 's3://vent-data/serve/fao_production.parquet'
+  UNION ALL SELECT 'fao_prices', count(*), max(fetched_at), CAST(max(year) AS VARCHAR) FROM 's3://vent-data/serve/fao_prices.parquet'
+  UNION ALL SELECT 'weather_station_days', (SELECT count(*) FROM 's3://vent-data/serve/weather_station_days/'), max(fetched_at), (SELECT CAST(max(date) AS VARCHAR) FROM 's3://vent-data/serve/weather_station_days/' WHERE year >= year(current_date - INTERVAL 30 DAY)) FROM 's3://vent-data/serve/weather_stations.parquet'
+  UNION ALL SELECT 'climate_days', (SELECT count(*) FROM 's3://vent-data/serve/climate_days/'), max(fetched_at), (SELECT CAST(max(date) AS VARCHAR) FROM 's3://vent-data/serve/climate_days/' WHERE year >= year(current_date - INTERVAL 30 DAY)) FROM 's3://vent-data/serve/climate_stations.parquet'
 ),
 meta AS (
   SELECT * FROM (VALUES
@@ -150,7 +167,24 @@ meta AS (
     ('trade_monthly', 'trade/partners, trade/top, trade/states', 'MDIC, Comex Stat', 'open data', 'monthly'),
     ('trade_products', 'trade/price, trade/find_product', 'MDIC, Comex Stat', 'open data', 'monthly'),
     ('trade_states', 'trade/balance', 'MDIC, Comex Stat', 'open data', 'monthly'),
-    ('trade_cities', 'trade/city', 'MDIC, Comex Stat', 'open data', 'monthly')
+    ('trade_cities', 'trade/city', 'MDIC, Comex Stat', 'open data', 'monthly'),
+    ('eia_data', 'us/series, us/find_series, energy/oil_outlook', 'EIA bulk files', 'public domain', 'weekly'),
+    ('us_bea_data', 'us/gdp, us/series', 'BEA (NIPA)', 'public domain', 'weekly'),
+    ('us_fed_data', 'us/rates, us/series', 'Federal Reserve Board', 'public domain', 'business days'),
+    ('us_treasury_yields', 'us/yields', 'US Treasury', 'public domain', 'business days'),
+    ('us_federal_debt', 'us/debt', 'US Treasury Fiscal Data', 'public domain', 'business days'),
+    ('us_federal_budget', 'us/budget', 'US Treasury Fiscal Data', 'public domain', 'business days'),
+    ('us_home_prices', 'us/home_prices', 'FHFA', 'public domain', 'weekly'),
+    ('us_population', 'us/population', 'US Census Bureau', 'public domain', 'none'),
+    ('us_banks', 'us/banks', 'FDIC BankFind', 'public domain', 'weekly'),
+    ('us_disasters', 'us/disasters', 'OpenFEMA', 'public domain', 'daily'),
+    ('us_recalls', 'us/recalls', 'openFDA', 'CC0', 'weekly'),
+    ('wdi_data', 'world/indicator, world/country, world/find_indicator', 'World Bank WDI', 'CC BY 4.0', 'weekly'),
+    ('ecb_fx', 'world/exchange', 'European Central Bank', 'free with the ECB credited', 'business days'),
+    ('fao_production', 'world/farm', 'FAO FAOSTAT', 'CC BY 4.0', 'monthly'),
+    ('fao_prices', '(SQL only)', 'FAO FAOSTAT', 'CC BY 4.0', 'monthly'),
+    ('weather_station_days', 'weather/station_days, weather/stations', 'NOAA NCEI (GHCNh)', 'public domain', 'twice a week'),
+    ('climate_days', '(SQL only)', 'NOAA NCEI (GHCN-Daily)', 'public domain', 'twice a week')
   ) AS m(tbl, endpoints, publisher, terms, refresh)
 )
 SELECT t.tbl AS table_name, m.endpoints, t.n AS rows, t.latest AS data_reaches,

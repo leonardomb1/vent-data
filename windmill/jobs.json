@@ -413,6 +413,105 @@
   "tag": "heavy"
  },
  {
+  "job": "load_us_treasury",
+  "pipeline": "us_treasury",
+  "fetch": "us_treasury",
+  "summary": "US Treasury: bond yields (merge), federal debt and monthly budget (replace).",
+  "schedule": "0 33 20 * * 1-5"
+ },
+ {
+  "job": "load_us_fed",
+  "pipeline": "us_fed",
+  "fetch": "us_fed",
+  "summary": "Federal Reserve Board: interest and exchange rates, industry, credit, money (replace).",
+  "schedule": "0 12 19 * * 1-5",
+  "tag": "heavy"
+ },
+ {
+  "job": "load_us_bea",
+  "pipeline": "us_bea",
+  "summary": "BEA: US national accounts, GDP among them (replace).",
+  "schedule": "0 22 11 * * 4,5",
+  "tag": "heavy"
+ },
+ {
+  "job": "load_eia",
+  "pipeline": "eia",
+  "fetch": "eia",
+  "summary": "EIA: energy of the US and the world, with the price outlook (replace).",
+  "schedule": "0 36 14 * * 4",
+  "tag": "heavy"
+ },
+ {
+  "job": "load_us_banks",
+  "pipeline": "us_banks",
+  "summary": "FDIC: every US bank and its size (replace).",
+  "schedule": "0 41 6 * * 1"
+ },
+ {
+  "job": "load_us_home_prices",
+  "pipeline": "us_home_prices",
+  "summary": "FHFA: US home price indices (replace).",
+  "schedule": "0 13 12 * * 3"
+ },
+ {
+  "job": "load_us_recalls",
+  "pipeline": "us_recalls",
+  "fetch": "us_recalls",
+  "summary": "FDA: foods, drugs and devices recalled in the US (replace).",
+  "schedule": "0 52 12 * * 4"
+ },
+ {
+  "job": "load_us_disasters",
+  "pipeline": "us_disasters",
+  "summary": "FEMA: disasters the US declared (replace).",
+  "schedule": "0 9 8 * * *"
+ },
+ {
+  "job": "load_world_bank",
+  "pipeline": "world_bank",
+  "fetch": "world_bank",
+  "summary": "World Bank: development indicators of every country (replace).",
+  "schedule": "0 27 4 * * 6",
+  "tag": "heavy"
+ },
+ {
+  "job": "load_ecb_fx",
+  "pipeline": "ecb_fx",
+  "summary": "European Central Bank: euro reference rates (replace).",
+  "schedule": "0 44 12 * * 1-5"
+ },
+ {
+  "job": "load_faostat",
+  "pipeline": "faostat",
+  "fetch": "faostat",
+  "summary": "FAO: farm production and producer prices of every country (replace).",
+  "schedule": "0 19 5 9 * *",
+  "tag": "heavy"
+ },
+ {
+  "job": "load_weather_stations",
+  "pipeline": "weather_stations",
+  "fetch": "weather_stations",
+  "summary": "NOAA: every weather station's days of this year (replace the year).",
+  "schedule": "0 14 3 * * 2,6",
+  "tag": "heavy"
+ },
+ {
+  "job": "load_climate_days",
+  "pipeline": "climate_days",
+  "summary": "NOAA: rain, snow and temperatures by climate station, this year (replace the year).",
+  "schedule": "0 52 3 * * 2,6",
+  "params": [
+   {
+    "name": "year",
+    "type": "number",
+    "default": 0
+   }
+  ],
+  "tag": "heavy"
+ },
+ {
   "job": "maintain",
   "pipeline": "maintain",
   "summary": "Daily upkeep of the vent-data lake: compaction and vacuum of every table.",

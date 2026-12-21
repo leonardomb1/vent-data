@@ -1,0 +1,24 @@
+// f/data/load_world_bank: World Bank: development indicators of every country (replace).
+// The SQL is a copy of ~/remote/vent-data/pipelines/world_bank.sql; change it there, run windmill/gen.py and redeploy.
+import { runPipeline } from "/f/data/basalt.ts";
+import { rm } from "node:fs/promises";
+
+/** The World Development Indicators, one zip, read three times over. */
+async function prepare(): Promise<{ params: Record<string, string>; clean: string[] }> {
+  const dir = `/tmp/vent_data_world_bank_${process.pid}`;
+  const r = await fetch("https://databank.worldbank.org/data/download/WDI_CSV.zip", { signal: AbortSignal.timeout(600_000) });
+  if (!r.ok) throw new Error(`HTTP ${r.status} from the World Bank's WDI_CSV.zip`);
+  await Bun.write(`${dir}/wdi.zip`, r);
+  return { params: { dir }, clean: [dir] };
+}
+
+const SQL = "-- The World Bank's World Development Indicators: some 1,500 measures of every\n-- country and region by year since 1960 (economy, people, health, education,\n-- energy, environment):\n--   wdi_series     what each indicator measures, its source and licence\n--   wdi_countries  each country's region and income group; regions have neither\n--   wdi_data       the values\n-- Only indicators under CC BY 4.0 are kept, all but SIPRI's six on arms and\n-- soldiers. The file is whole, so the tables are replaced; it is downloaded first\n-- (windmill/fetch/world_bank.ts). It has a column a year: the load stops when a new\n-- one comes, until it is listed here.\n\n-- The folder of the downloaded file.\nPARAM dir STRING;\n\nLET last_year = (SELECT max(split_part(trim(l.rec, chr(13)), ',', -1)) FROM lines('${dir}/wdi.zip :: WDICSV.csv') l WHERE l.n = 1);\n\nLOAD INTO 's3://vent-data/serve/wdi_series.parquet' REPLACE AS\nSELECT s.\"Series Code\" AS indicator_id, s.\"Indicator Name\" AS name, s.\"Topic\" AS topic, s.\"Unit of measure\" AS unit, s.\"Long definition\" AS definition,\n       s.\"Aggregation method\" AS aggregation, s.\"Source\" AS source, s.\"License Type\" AS licence, now() AS fetched_at\nFROM (SELECT * FROM '${dir}/wdi.zip :: WDISeries.csv' WITH (format = 'csv', all_varchar = true)) s\nWHERE s.\"License Type\" = 'CC BY-4.0' AND CAST(CASE WHEN $last_year = '2025' THEN '1' ELSE 'the file now reaches ' || $last_year || ', list its column' END AS INT) = 1\nORDER BY indicator_id;\n\nLOAD INTO 's3://vent-data/serve/wdi_countries.parquet' REPLACE AS\nSELECT c.\"Country Code\" AS iso3, c.\"2-alpha code\" AS iso2, c.\"Short Name\" AS country, NULLIF(c.\"Region\", '') AS region, NULLIF(c.\"Income Group\", '') AS income_group,\n       NULLIF(c.\"Currency Unit\", '') AS currency, COALESCE(c.\"Region\", '') = '' AS is_group, now() AS fetched_at\nFROM (SELECT * FROM '${dir}/wdi.zip :: WDICountry.csv' WITH (format = 'csv', all_varchar = true)) c\nORDER BY iso3;\n\nLOAD INTO 's3://vent-data/serve/wdi_data.parquet' REPLACE AS\nSELECT u.column4 AS indicator_id, u.column2 AS iso3, CAST(u.year AS INT) AS year, CAST(u.value AS DOUBLE) AS value, now() AS fetched_at\nFROM (SELECT * FROM '${dir}/wdi.zip :: WDICSV.csv' WITH (format = 'csv', header = false, all_varchar = true)) w\nUNPIVOT (value FOR year IN (column5 AS '1960', column6 AS '1961', column7 AS '1962', column8 AS '1963', column9 AS '1964', column10 AS '1965', column11 AS '1966', column12 AS '1967', column13 AS '1968', column14 AS '1969', column15 AS '1970', column16 AS '1971', column17 AS '1972', column18 AS '1973', column19 AS '1974', column20 AS '1975', column21 AS '1976', column22 AS '1977', column23 AS '1978', column24 AS '1979', column25 AS '1980', column26 AS '1981', column27 AS '1982', column28 AS '1983', column29 AS '1984', column30 AS '1985', column31 AS '1986', column32 AS '1987', column33 AS '1988', column34 AS '1989', column35 AS '1990', column36 AS '1991', column37 AS '1992', column38 AS '1993', column39 AS '1994', column40 AS '1995', column41 AS '1996', column42 AS '1997', column43 AS '1998', column44 AS '1999', column45 AS '2000', column46 AS '2001', column47 AS '2002', column48 AS '2003', column49 AS '2004', column50 AS '2005', column51 AS '2006', column52 AS '2007', column53 AS '2008', column54 AS '2009', column55 AS '2010', column56 AS '2011', column57 AS '2012', column58 AS '2013', column59 AS '2014', column60 AS '2015', column61 AS '2016', column62 AS '2017', column63 AS '2018', column64 AS '2019', column65 AS '2020', column66 AS '2021', column67 AS '2022', column68 AS '2023', column69 AS '2024', column70 AS '2025')) AS u\nWHERE u.column4 <> 'Indicator Code' AND trim(u.value) <> ''\n  AND u.column4 IN (SELECT indicator_id FROM 's3://vent-data/serve/wdi_series.parquet')\nORDER BY indicator_id, iso3, year;\n";
+
+export async function main() {
+  const got = await prepare();
+  try {
+    return await runPipeline("world_bank", SQL, got.params);
+  } finally {
+    for (const f of got.clean) await rm(f, { recursive: true, force: true });
+  }
+}

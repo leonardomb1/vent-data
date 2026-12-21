@@ -1,0 +1,9 @@
+// f/data/load_us_disasters: FEMA: disasters the US declared (replace).
+// The SQL is a copy of ~/remote/vent-data/pipelines/us_disasters.sql; change it there, run windmill/gen.py and redeploy.
+import { runPipeline } from "/f/data/basalt.ts";
+
+const SQL = "-- FEMA: every disaster the US declared since 1953 and the counties it covered:\n-- storms, floods, fires, the pandemic. One row a county and declaration. The file\n-- is whole, so the table is replaced. OpenFEMA; US government work, public domain\n-- (FEMA does not endorse this service).\n\nLOAD INTO 's3://vent-data/lake/us_disasters/' WITH (format = 'delta') REPLACE AS\nSELECT CAST(d.\"disasterNumber\" AS INT) AS disaster, d.\"state\" AS state, d.\"designatedArea\" AS area,\n       CASE WHEN d.\"fipsCountyCode\" <> '000' THEN d.\"fipsStateCode\" || d.\"fipsCountyCode\" END AS fips,\n       CASE d.\"declarationType\" WHEN 'DR' THEN 'major disaster' WHEN 'EM' THEN 'emergency' WHEN 'FM' THEN 'fire' WHEN 'FS' THEN 'fire' ELSE d.\"declarationType\" END AS declaration,\n       d.\"incidentType\" AS incident, d.\"declarationTitle\" AS title,\n       CAST(substr(d.\"declarationDate\", 1, 10) AS DATE) AS declared_on,\n       TRY_CAST(substr(d.\"incidentBeginDate\", 1, 10) AS DATE) AS began_on, TRY_CAST(substr(d.\"incidentEndDate\", 1, 10) AS DATE) AS ended_on,\n       d.\"iaProgramDeclared\" = '1' AS help_to_people, d.\"paProgramDeclared\" = '1' AS help_to_governments, now() AS fetched_at\nFROM (SELECT * FROM 'https://www.fema.gov/api/open/v2/DisasterDeclarationsSummaries.csv' WITH (format = 'csv', all_varchar = true)) d;\nLOAD INTO 's3://vent-data/serve/us_disasters.parquet' REPLACE AS\nSELECT * FROM 's3://vent-data/lake/us_disasters/' ORDER BY declared_on, disaster, state, area;\n";
+
+export async function main() {
+  return await runPipeline("us_disasters", SQL, {});
+}

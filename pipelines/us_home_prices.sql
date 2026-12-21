@@ -1,0 +1,13 @@
+-- FHFA's House Price Index: US home prices by region, state, metro area and Puerto
+-- Rico, by month since 1991 and quarter since 1975. An index, not a price: 100 at
+-- each series' start. The file is whole, so the table is replaced. US government
+-- work, public domain.
+
+LOAD INTO 's3://vent-data/lake/us_home_prices/' WITH (format = 'delta') REPLACE AS
+SELECT h.level, h.place_name AS place, h.place_id, h.hpi_type AS kind, h.hpi_flavor AS sales, h.frequency,
+       make_date(CAST(h.yr AS INT), CASE WHEN h.frequency = 'monthly' THEN CAST(h.period AS INT) ELSE CAST(h.period AS INT) * 3 - 2 END, 1) AS date,
+       CAST(NULLIF(h.index_nsa, '') AS DOUBLE) AS index, CAST(NULLIF(h.index_sa, '') AS DOUBLE) AS index_seasonally_adjusted,
+       now() AS fetched_at
+FROM (SELECT * FROM 'https://www.fhfa.gov/hpi/download/monthly/hpi_master.csv' WITH (format = 'csv', all_varchar = true)) h;
+LOAD INTO 's3://vent-data/serve/us_home_prices.parquet' REPLACE AS
+SELECT * FROM 's3://vent-data/lake/us_home_prices/' ORDER BY level, place, kind, sales, frequency, date;
