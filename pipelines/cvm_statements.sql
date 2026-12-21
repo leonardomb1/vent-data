@@ -131,7 +131,7 @@ END FOR;
 -- The serving snapshot vent reads: one Parquet file, rewritten whole after the
 -- merge, sorted by company, with the CNPJ also as a number (`cnpj_id`): a
 -- reader filtering on it reads one company's row groups alone (their min/max
--- skip the rest, which basalt does not do for text yet). The sort spills to
+-- skip the rest). The sort spills to
 -- disk; its job runs on the heavy worker with --op-memory 6GiB --spill-cap 60GiB.
 LOAD INTO 's3://vent-data/serve/cvm_statements.parquet' REPLACE AS
 SELECT *, CAST(cnpj AS BIGINT) AS cnpj_id FROM 's3://vent-data/lake/cvm_statements/'
