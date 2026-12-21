@@ -24,15 +24,31 @@ async function prepare(): Promise<{ params: Record<string, string>; clean: strin
     for (let m = next(new Date().toISOString().slice(0, 7), -1), i = 0; months.length < 3 && i < 8; m = next(m, -1), i++) if (await there(m)) months.unshift(m);
     if (!months.length) throw new Error("no month of US trade in the last eight: the Census moved its files");
   }
+  /** Checks that a zip came whole and writes the names inside in capitals, as the
+   * Census does in some years and not in others. */
+  const named = (body: Uint8Array) => {
+    const view = new DataView(body.buffer, body.byteOffset, body.length);
+    const end = body.length - 22;
+    if (end < 0 || view.getUint32(end, true) !== 0x06054b50) throw new Error(`cut short at ${body.length} bytes`);
+    const upper = (at: number, length: number) => {
+      for (let i = at; i < at + length; i++) if (body[i] >= 97 && body[i] <= 122) body[i] -= 32;
+    };
+    for (let at = view.getUint32(end + 16, true), n = view.getUint16(end + 10, true); n > 0; n--) {
+      const length = view.getUint16(at + 28, true), local = view.getUint32(at + 42, true);
+      upper(at + 46, length);
+      upper(local + 30, view.getUint16(local + 26, true));
+      at += 46 + length + view.getUint16(at + 30, true) + view.getUint16(at + 32, true);
+    }
+  };
   for (const ym of months) for (const flow of ["ex", "im"] as const) {
     for (let tries = 1; ; tries++) {
       try {
         const r = await fetch(url(ym, flow), { signal: AbortSignal.timeout(900_000) });
         if (!r.ok) throw new Error(`HTTP ${r.status}`);
         const body = new Uint8Array(await r.arrayBuffer());
-        const tail = new DataView(body.buffer, body.length - 22);
-        if (tail.getUint32(0, true) !== 0x06054b50) throw new Error(`cut short at ${body.length} bytes`);
+        named(body);
         await Bun.write(`${dir}/${flow}_${ym}.zip`, body);
+        await Bun.sleep(3000);
         break;
       } catch (e) {
         if (tries === 4) throw new Error(`${url(ym, flow)}: ${(e as Error).message}`);

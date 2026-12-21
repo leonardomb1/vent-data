@@ -459,7 +459,8 @@
   "pipeline": "us_recalls",
   "fetch": "us_recalls",
   "summary": "FDA: foods, drugs and devices recalled in the US (replace).",
-  "schedule": "0 52 12 * * 4"
+  "schedule": "0 52 12 * * 4",
+  "tag": "heavy"
  },
  {
   "job": "load_us_disasters",
@@ -536,6 +537,6 @@
   "job": "summarize_sources",
   "pipeline": "sources",
   "summary": "Each table's rows, freshness and terms.",
-  "schedule": "0 4,14,24,34,44,54 * * * *"
+  "schedule": "0 14,44 * * * *"
  }
 ]

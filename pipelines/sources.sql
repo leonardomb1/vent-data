@@ -1,6 +1,6 @@
 -- The summary sources/ serves: each serving snapshot's rows, last refresh and
 -- how far its data reaches, with who publishes it and under what terms,
--- rewritten whole every 10 minutes, so the endpoint reads one small file
+-- rewritten whole every half hour, so the endpoint reads one small file
 -- instead of every table. `summarized_at` says when this ran: a summary long
 -- past it means this job is failing.
 

@@ -8,6 +8,7 @@
 -- station's day, faults NOAA lets through; `readings` says how many made the day, and few
 -- make a poor maximum or minimum. Rain is not here: stations report it over
 -- periods that overlap, and most outside the US not at all (climate_days has it).
+-- A year's first or last day lacks the hours NOAA files under the year beside it.
 -- One year a run, one serving file a year; the files are downloaded first
 -- (windmill/fetch/weather_stations.ts). US government work, public domain.
 
@@ -56,4 +57,4 @@ ORDER BY station_id, date;
 END FOR;
 
 LOAD INTO 's3://vent-data/serve/weather_station_days/${year}.parquet' REPLACE AS
-SELECT * FROM '${dir}/days/' ORDER BY station_id, date;
+SELECT * FROM '${dir}/days/' WHERE year(date) = $year ORDER BY station_id, date;
