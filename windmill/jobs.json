@@ -405,6 +405,14 @@
   "schedule": "0 34 6 17 * *"
  },
  {
+  "job": "load_foreign_trade",
+  "pipeline": "foreign_trade",
+  "fetch": "foreign_trade",
+  "summary": "Brazil's exports and imports by product, country and state, this year and last (MDIC; replace).",
+  "schedule": "0 23 15 4,8,14 * *",
+  "tag": "heavy"
+ },
+ {
   "job": "maintain",
   "pipeline": "maintain",
   "summary": "Daily upkeep of the vent-data lake: compaction and vacuum of every table.",

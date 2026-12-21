@@ -73,6 +73,9 @@ WITH t AS (
   UNION ALL SELECT 'conab_crop_surveys', count(*), max(fetched_at), CAST(max(crop_year) AS VARCHAR) FROM 's3://vent-data/serve/conab_crop_surveys.parquet'
   UNION ALL SELECT 'conab_sugarcane', count(*), max(fetched_at), CAST(max(crop_year) AS VARCHAR) FROM 's3://vent-data/serve/conab_sugarcane.parquet'
   UNION ALL SELECT 'conab_supply', count(*), max(fetched_at), CAST(max(crop_year) AS VARCHAR) FROM 's3://vent-data/serve/conab_supply.parquet'
+  UNION ALL SELECT 'trade_monthly', (SELECT count(*) FROM 's3://vent-data/serve/trade_monthly/'), max(fetched_at), CAST(max(month) AS VARCHAR) FROM 's3://vent-data/serve/trade_products.parquet'
+  UNION ALL SELECT 'trade_products', count(*), max(fetched_at), CAST(max(month) AS VARCHAR) FROM 's3://vent-data/serve/trade_products.parquet'
+  UNION ALL SELECT 'trade_states', count(*), max(fetched_at), CAST(max(month) AS VARCHAR) FROM 's3://vent-data/serve/trade_states.parquet'
 ),
 meta AS (
   SELECT * FROM (VALUES
@@ -142,7 +145,10 @@ meta AS (
     ('conab_crops', 'farm/crops', 'Conab', 'non-profit, credit', 'daily'),
     ('conab_crop_surveys', '(SQL only)', 'Conab', 'non-profit, credit', 'daily'),
     ('conab_sugarcane', 'farm/sugarcane', 'Conab', 'non-profit, credit', 'daily'),
-    ('conab_supply', 'farm/supply', 'Conab', 'non-profit, credit', 'daily')
+    ('conab_supply', 'farm/supply', 'Conab', 'non-profit, credit', 'daily'),
+    ('trade_monthly', 'trade/partners, trade/top, trade/states', 'MDIC, Comex Stat', 'open data', 'monthly'),
+    ('trade_products', 'trade/price, trade/find_product', 'MDIC, Comex Stat', 'open data', 'monthly'),
+    ('trade_states', 'trade/balance', 'MDIC, Comex Stat', 'open data', 'monthly')
   ) AS m(tbl, endpoints, publisher, terms, refresh)
 )
 SELECT t.tbl AS table_name, m.endpoints, t.n AS rows, t.latest AS data_reaches,
