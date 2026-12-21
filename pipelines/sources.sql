@@ -76,6 +76,7 @@ WITH t AS (
   UNION ALL SELECT 'trade_monthly', (SELECT count(*) FROM 's3://vent-data/serve/trade_monthly/'), max(fetched_at), CAST(max(month) AS VARCHAR) FROM 's3://vent-data/serve/trade_products.parquet'
   UNION ALL SELECT 'trade_products', count(*), max(fetched_at), CAST(max(month) AS VARCHAR) FROM 's3://vent-data/serve/trade_products.parquet'
   UNION ALL SELECT 'trade_states', count(*), max(fetched_at), CAST(max(month) AS VARCHAR) FROM 's3://vent-data/serve/trade_states.parquet'
+  UNION ALL SELECT 'trade_cities', (SELECT count(*) FROM 's3://vent-data/serve/trade_cities/'), max(fetched_at), CAST(max(month) AS VARCHAR) FROM 's3://vent-data/serve/trade_states.parquet'
 ),
 meta AS (
   SELECT * FROM (VALUES
@@ -148,7 +149,8 @@ meta AS (
     ('conab_supply', 'farm/supply', 'Conab', 'non-profit, credit', 'daily'),
     ('trade_monthly', 'trade/partners, trade/top, trade/states', 'MDIC, Comex Stat', 'open data', 'monthly'),
     ('trade_products', 'trade/price, trade/find_product', 'MDIC, Comex Stat', 'open data', 'monthly'),
-    ('trade_states', 'trade/balance', 'MDIC, Comex Stat', 'open data', 'monthly')
+    ('trade_states', 'trade/balance', 'MDIC, Comex Stat', 'open data', 'monthly'),
+    ('trade_cities', 'trade/city', 'MDIC, Comex Stat', 'open data', 'monthly')
   ) AS m(tbl, endpoints, publisher, terms, refresh)
 )
 SELECT t.tbl AS table_name, m.endpoints, t.n AS rows, t.latest AS data_reaches,

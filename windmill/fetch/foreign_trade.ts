@@ -1,6 +1,7 @@
 /** Brazil's foreign trade (Comex Stat's raw data): the exports and imports of this
  * year and the last, or of the years in TRADE_YEARS (`2003` or `1997-2003`), and
- * the names of products, countries and units. The server drops connections that
+ * the names of products, countries and units; and the same trade by city, by
+ * product group (SH4). The server drops connections that
  * come together, so files come one by one, going on where one broke; each year is
  * then checked against the ministry's own count of lines and dollars.
  *
@@ -80,13 +81,13 @@ async function prepare(): Promise<{ params: Record<string, string>; clean: strin
     if (!(await get(path, to))) throw new Error(`${base + path} is gone: the ministry's files changed`);
 
   let loaded = years;
-  for (const flow of ["EXP", "IMP"]) {
-    await get(`comexstat-bd/ncm/${flow}_TOTAIS_CONFERENCIA.csv`, "totals.csv");
+  for (const [folder, end] of [["ncm", ""], ["mun", "_MUN"]]) for (const flow of ["EXP", "IMP"]) {
+    await get(`comexstat-bd/${folder}/${flow}_TOTAIS_CONFERENCIA${end}.csv`, "totals.csv");
     const totals = (await Bun.file(`${dir}/totals.csv`).text()).split(/\r?\n/).map((l) => l.replaceAll('"', "").split(";"));
     const head = totals[0];
     for (const y of years) {
-      const name = `${flow}_${y}.csv`;
-      if (!(await get(`comexstat-bd/ncm/${name}`, name))) {
+      const name = `${flow}_${y}${end}.csv`;
+      if (!(await get(`comexstat-bd/${folder}/${name}`, name))) {
         if (y === now) { loaded = loaded.filter((x) => x !== y); continue; }
         throw new Error(`no ${name}: the ministry's files changed`);
       }

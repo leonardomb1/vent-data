@@ -4,6 +4,8 @@
 --                   country and state: weight, quantity, dollars; one file a year
 --   trade_products  the same by month and product alone, all years in one file
 --   trade_states    the same by month, state and country alone
+--   trade_cities    each month's exports and imports by city, product group (SH4)
+--                   and country: weight and dollars; one file a year
 --   trade_ncm       what each NCM code is, and its groups (SH6, SH4, SH2)
 --   trade_country_names  each country's code and names
 -- The ministry republishes this year's and last year's files as it corrects them,
@@ -11,7 +13,11 @@
 -- totals first (windmill/fetch/foreign_trade.ts). They also split trade by
 -- customs office and way of transport, which is added up here. Values are FOB, in
 -- current dollars; an export's state is where the goods were made or grown, an
--- import's where the buyer is. Brazilian federal open data.
+-- import's where the buyer is. A city is the seat of the company that exported or
+-- imported, not where the goods were made. The city files number the states their
+-- own way (São Paulo 34, Mato Grosso do Sul 52, Goiás 53, Distrito Federal 54), so
+-- a city is found by its state and its code's last five digits, which are
+-- IBGE's. Brazilian federal open data.
 
 -- The folder of the downloaded files, and the years in it.
 PARAM dir STRING;
@@ -38,6 +44,24 @@ FOR EACH ROW OF (
   FROM t
   GROUP BY CO_MES, flow, CO_NCM, CO_PAIS, SG_UF_NCM
   ORDER BY ncm, flow, month;
+  LOAD INTO 's3://vent-data/serve/trade_cities/${y}.parquet' REPLACE AS
+  WITH t AS (
+    SELECT 'export' AS flow, CO_MES, SH4, CO_PAIS, SG_UF_MUN, CO_MUN, KG_LIQUIDO, VL_FOB
+    FROM '${dir}/EXP_${y}_MUN.csv' WITH (format = 'csv', delimiter = ';', all_varchar = true)
+    UNION ALL
+    SELECT 'import', CO_MES, SH4, CO_PAIS, SG_UF_MUN, CO_MUN, KG_LIQUIDO, VL_FOB
+    FROM '${dir}/IMP_${y}_MUN.csv' WITH (format = 'csv', delimiter = ';', all_varchar = true)
+  ),
+  cities AS (
+    SELECT municipality_id, uf, municipality_id % 100000 AS tail FROM 's3://vent-data/lake/municipalities/'
+  )
+  SELECT CAST($y AS INT) AS year, make_date(CAST($y AS INT), CAST(t.CO_MES AS INT), 1) AS month, t.flow,
+         c.municipality_id, t.SG_UF_MUN AS uf, t.SH4 AS sh4, t.CO_PAIS AS country_code,
+         sum(CAST(t.KG_LIQUIDO AS BIGINT)) AS kg, sum(CAST(t.VL_FOB AS BIGINT)) AS usd,
+         now() AS fetched_at
+  FROM t LEFT JOIN cities c ON c.uf = t.SG_UF_MUN AND c.tail = CAST(t.CO_MUN AS INT) % 100000
+  GROUP BY t.CO_MES, t.flow, c.municipality_id, t.SG_UF_MUN, t.SH4, t.CO_PAIS
+  ORDER BY municipality_id, flow, month;
 END FOR;
 
 LOAD INTO 's3://vent-data/serve/trade_products.parquet' REPLACE AS
