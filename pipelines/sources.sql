@@ -95,6 +95,9 @@ WITH t AS (
   UNION ALL SELECT 'weather_station_days', (SELECT count(*) FROM 's3://vent-data/serve/weather_station_days/'), max(fetched_at), (SELECT CAST(max(date) AS VARCHAR) FROM 's3://vent-data/serve/weather_station_days/' WHERE year >= year(current_date - INTERVAL 30 DAY)) FROM 's3://vent-data/serve/weather_stations.parquet'
   UNION ALL SELECT 'climate_days', (SELECT count(*) FROM 's3://vent-data/serve/climate_days/'), max(fetched_at), (SELECT CAST(max(date) AS VARCHAR) FROM 's3://vent-data/serve/climate_days/' WHERE year >= year(current_date - INTERVAL 30 DAY)) FROM 's3://vent-data/serve/climate_stations.parquet'
   UNION ALL SELECT 'us_labor_data', count(*), max(fetched_at), CAST(max(date) AS VARCHAR) FROM 's3://vent-data/serve/us_labor_data.parquet'
+  UNION ALL SELECT 'us_trade_monthly', (SELECT count(*) FROM 's3://vent-data/serve/us_trade_monthly/'), max(fetched_at), CAST(max(month) AS VARCHAR) FROM 's3://vent-data/serve/us_trade_countries.parquet'
+  UNION ALL SELECT 'us_trade_products', count(*), max(fetched_at), CAST(max(month) AS VARCHAR) FROM 's3://vent-data/serve/us_trade_products.parquet'
+  UNION ALL SELECT 'us_trade_countries', count(*), max(fetched_at), CAST(max(month) AS VARCHAR) FROM 's3://vent-data/serve/us_trade_countries.parquet'
 ),
 meta AS (
   SELECT * FROM (VALUES
@@ -186,7 +189,10 @@ meta AS (
     ('fao_prices', '(SQL only)', 'FAO FAOSTAT', 'CC BY 4.0', 'monthly'),
     ('weather_station_days', 'weather/station_days, weather/stations', 'NOAA NCEI (GHCNh)', 'public domain', 'twice a week'),
     ('climate_days', '(SQL only)', 'NOAA NCEI (GHCN-Daily)', 'public domain', 'twice a week'),
-    ('us_labor_data', 'us/inflation, us/jobs, us/state_jobs', 'US Bureau of Labor Statistics', 'public domain', 'business days')
+    ('us_labor_data', 'us/inflation, us/jobs, us/state_jobs', 'US Bureau of Labor Statistics', 'public domain', 'business days'),
+    ('us_trade_monthly', 'us/trade_products', 'US Census Bureau', 'public domain', 'monthly'),
+    ('us_trade_products', '(SQL only)', 'US Census Bureau', 'public domain', 'monthly'),
+    ('us_trade_countries', 'us/trade_partners, us/trade_country', 'US Census Bureau', 'public domain', 'monthly')
   ) AS m(tbl, endpoints, publisher, terms, refresh)
 )
 SELECT t.tbl AS table_name, m.endpoints, t.n AS rows, t.latest AS data_reaches,

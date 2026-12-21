@@ -1,4 +1,5 @@
-/** NOAA's hourly readings of a year, a Parquet file a station (12,600 files, 5 GB):
+/** NOAA's hourly readings of a year, a Parquet file a station (12,600 files, 5 GB),
+ * shared out in eight folders so that each fits in memory:
  * this year's, or WEATHER_YEAR's. */
 async function prepare(): Promise<{ params: Record<string, string>; clean: string[] }> {
   const base = "https://noaa-ghcnh-pds.s3.amazonaws.com/";
@@ -28,8 +29,8 @@ async function prepare(): Promise<{ params: Record<string, string>; clean: strin
   let i = 0;
   await Promise.all(Array.from({ length: 24 }, async () => {
     while (i < keys.length) {
-      const key = keys[i++];
-      await Bun.write(`${dir}/readings/${key.split("/").pop()}`, await get(base + key));
+      const n = i++;
+      await Bun.write(`${dir}/readings/${n % 8}/${keys[n].split("/").pop()}`, await get(base + keys[n]));
     }
   }));
   await Bun.write(`${dir}/stations.csv`, await get("https://www.ncei.noaa.gov/oa/global-historical-climatology-network/hourly/doc/ghcnh-station-list.csv"));
