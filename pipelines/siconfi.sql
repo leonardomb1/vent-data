@@ -6,7 +6,8 @@
 -- (FUNDEB, the cities' share of state taxes), and moves between two arms of the
 -- same government are left out of revenue and spending. Spending is what was
 -- committed, `spent_brl`, and what was paid, `paid_brl`; the purposes and kinds are
--- committed. A body that has not reported a year has no row, and what it reports is
+-- committed. `people` is the health ministry's estimate for the year, as the one the
+-- Treasury gives is years old. A body that has not reported a year has no row, and what it reports is
 -- not audited: a few have lines that are plainly wrong. Reais of the year. The
 -- accounts are asked first, one body at a time (windmill/fetch/siconfi.ts).
 -- Brazilian federal open data.
@@ -53,10 +54,15 @@ FOR EACH ROW OF (SELECT y FROM (SELECT $years AS all_years FROM RANGE(1)) x CROS
 END FOR;
 
 LOAD INTO 's3://vent-data/serve/city_finances.parquet' REPLACE AS
-SELECT f.year, CAST(f.id AS INT) AS body_id, CASE WHEN length(f.id) = 7 THEN 'city' ELSE 'state' END AS body_kind, coalesce(m.municipality, s.state) AS body, coalesce(m.uf, s.uf) AS uf, f.people,
+WITH c AS (
+  SELECT year, CAST(municipality_id AS VARCHAR) AS id, sum(people) AS people FROM 's3://vent-data/serve/population_ages.parquet' WHERE year >= 2014 GROUP BY year, CAST(municipality_id AS VARCHAR)
+),
+people AS (SELECT year, id, people FROM c UNION ALL SELECT year, substr(id, 1, 2), sum(people) FROM c GROUP BY year, substr(id, 1, 2))
+SELECT f.year, CAST(f.id AS INT) AS body_id, CASE WHEN length(f.id) = 7 THEN 'city' ELSE 'state' END AS body_kind, coalesce(m.municipality, s.state) AS body, coalesce(m.uf, s.uf) AS uf, coalesce(p.people, f.people) AS people,
        f.revenue_brl, f.own_taxes_brl, f.transfers_brl, f.spent_brl, f.paid_brl, f.health_brl, f.education_brl, f.policing_brl, f.social_care_brl, f.legislature_brl,
        f.payroll_brl, f.investment_brl, f.debt_service_brl, f.loans_brl, f.cash_brl, now() AS fetched_at
 FROM 's3://vent-data/lake/city_finances/' f
+LEFT JOIN people p ON p.year = f.year AND p.id = f.id
 LEFT JOIN 's3://vent-data/serve/municipalities.parquet' m ON CAST(m.municipality_id AS VARCHAR) = f.id
 LEFT JOIN (SELECT substr(CAST(municipality_id AS VARCHAR), 1, 2) AS id, min(state) AS state, min(uf) AS uf FROM 's3://vent-data/serve/municipalities.parquet' GROUP BY substr(CAST(municipality_id AS VARCHAR), 1, 2)) s ON s.id = f.id
 ORDER BY body_id, year;
