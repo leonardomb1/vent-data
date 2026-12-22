@@ -8,7 +8,8 @@
 -- committed, `spent_brl`, and what was paid, `paid_brl`; the purposes and kinds are
 -- committed. `people` is the health ministry's estimate for the year, as the one the
 -- Treasury gives is years old. A body that has not reported a year has no row, and what it reports is
--- not audited: a few have lines that are plainly wrong. Reais of the year. The
+-- not audited: a few have lines that are plainly wrong, kept as they came. `doubtful`
+-- marks those whose revenue is missing, or under half or over twice their spending. Reais of the year. The
 -- accounts are asked first, one body at a time (windmill/fetch/siconfi.ts).
 -- Brazilian federal open data.
 
@@ -60,7 +61,8 @@ WITH c AS (
 people AS (SELECT year, id, people FROM c UNION ALL SELECT year, substr(id, 1, 2), sum(people) FROM c GROUP BY year, substr(id, 1, 2))
 SELECT f.year, CAST(f.id AS INT) AS body_id, CASE WHEN length(f.id) = 7 THEN 'city' ELSE 'state' END AS body_kind, coalesce(m.municipality, s.state) AS body, coalesce(m.uf, s.uf) AS uf, coalesce(p.people, f.people) AS people,
        f.revenue_brl, f.own_taxes_brl, f.transfers_brl, f.spent_brl, f.paid_brl, f.health_brl, f.education_brl, f.policing_brl, f.social_care_brl, f.legislature_brl,
-       f.payroll_brl, f.investment_brl, f.debt_service_brl, f.loans_brl, f.cash_brl, now() AS fetched_at
+       f.payroll_brl, f.investment_brl, f.debt_service_brl, f.loans_brl, f.cash_brl,
+       coalesce(f.revenue_brl NOT BETWEEN 0.5 * f.spent_brl AND 2 * f.spent_brl, true) AS doubtful, now() AS fetched_at
 FROM 's3://vent-data/lake/city_finances/' f
 LEFT JOIN people p ON p.year = f.year AND p.id = f.id
 LEFT JOIN 's3://vent-data/serve/municipalities.parquet' m ON CAST(m.municipality_id AS VARCHAR) = f.id
