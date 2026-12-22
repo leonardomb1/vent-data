@@ -532,7 +532,7 @@
   "pipeline": "us_companies",
   "fetch": "us_companies",
   "summary": "SEC: every figure US listed companies report, and their main lines (replace).",
-  "schedule": "0 37 8 * * 0,4",
+  "schedule": "0 37 8 * * 4,7",
   "tag": "heavy"
  },
  {
