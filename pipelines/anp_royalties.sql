@@ -1,7 +1,8 @@
 -- ANP: oil and gas royalties due to each city, month by month since November
 -- 2008, in reais: the part due at the minimum 5% rate and the part above it. One
 -- file a year, without accents and with some old spellings, matched here to
--- IBGE's cities; they are joined first by windmill/fetch/anp_royalties.ts. The
+-- IBGE's cities; they are joined first by windmill/fetch/anp_royalties.ts, which
+-- takes the months these files don't have yet from ANP's monthly workbook. The
 -- files count days from 1899-12-30, as Excel does. In 2018 Embu-Guaçu is also
 -- written Embu: it is the smaller of the two, as in every other year. Brazilian
 -- federal open data.
