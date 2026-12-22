@@ -3,16 +3,15 @@
 import { runPipeline } from "/f/data/basalt.ts";
 import { rm } from "node:fs/promises";
 
-/** DATASUS's file server, which drops many connections and gives each some 60 KB/s:
- * a file comes in parts of 4 MB, FTP_LINES at a time (5), each tried again until
- * whole. */
-const FTP = "ftp://ftp.datasus.gov.br/dissemin/publicos/";
+/** Files of a government FTP server that drops connections, or gives each little: a
+ * file comes in parts of 4 MB, FTP_LINES at a time (5), each tried again until whole.
+ * Paths are under SERVER, which the file that uses this declares. */
 const curl = async (path: string, args: string[] = []) => {
   for (let tries = 1; ; tries++) {
-    const p = Bun.spawn(["curl", "-sS", "--connect-timeout", "10", "--speed-time", "30", "--speed-limit", "1000", ...args, FTP + path], { stdout: "pipe", stderr: "pipe" });
+    const p = Bun.spawn(["curl", "-sS", "--connect-timeout", "10", "--speed-time", "30", "--speed-limit", "1000", ...args, SERVER + path], { stdout: "pipe", stderr: "pipe" });
     const [body, said, code] = await Promise.all([new Response(p.stdout).arrayBuffer(), new Response(p.stderr).text(), p.exited]);
     if (code === 0 && body.byteLength) return Buffer.from(body);
-    if (tries === 60) throw new Error(`DATASUS, ${path}: ${said.trim() || "an empty answer"}`);
+    if (tries === 60) throw new Error(`${SERVER}${path}: ${said.trim() || "an empty answer"}`);
     await Bun.sleep(1000 + Math.random() * 2000);
   }
 };
@@ -31,13 +30,14 @@ const download = async (files: { path: string; size: number }[], each: (path: st
       for (let tries = 1; ; tries++) {
         const got = await curl(p.f.path, ["-r", `${p.from}-${p.to - 1}`]);
         if (got.length === p.to - p.from) { got.copy(p.body, p.from); break; }
-        if (tries === 10) throw new Error(`DATASUS, ${p.f.path}: ${got.length} bytes of ${p.to - p.from}`);
+        if (tries === 10) throw new Error(`${SERVER}${p.f.path}: ${got.length} bytes of ${p.to - p.from}`);
       }
       if (--p.state.left === 0) await each(p.f.path, p.body);
     }
   };
   await Promise.all(Array.from({ length: Number(process.env.FTP_LINES ?? 5) }, line));
 };
+const SERVER = "ftp://ftp.datasus.gov.br/dissemin/publicos/";
 /** The records of a DATASUS .dbc file: a DBF whose records are packed with
  * PKWARE's implode, after its plain header and a 4-byte checksum. */
 const undbc = (file: Buffer) => {

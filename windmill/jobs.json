@@ -575,6 +575,47 @@
   "tag": "heavy"
  },
  {
+  "job": "load_caged",
+  "pipeline": "caged",
+  "fetch": "caged",
+  "summary": "Labour ministry: formal hires and dismissals by city, activity and occupation, the last two months.",
+  "schedule": "0 32 21 1,5,28 * *",
+  "tag": "heavy"
+ },
+ {
+  "job": "load_rais",
+  "pipeline": "rais",
+  "fetch": "rais",
+  "summary": "Labour ministry: formal jobs by city and activity, the last year.",
+  "schedule": "0 12 3 16 * *",
+  "tag": "heavy"
+ },
+ {
+  "job": "load_siconfi",
+  "pipeline": "siconfi",
+  "fetch": "siconfi",
+  "summary": "Treasury: the accounts of every city and state, the last year due.",
+  "schedule": "0 5 22 10 5,6,8,11 *"
+ },
+ {
+  "job": "load_farm_city",
+  "pipeline": "farm_city",
+  "summary": "IBGE: crops, herds and animal products of each city, the last two years.",
+  "schedule": "0 17 4 22 * *"
+ },
+ {
+  "job": "load_ibge_indicators",
+  "pipeline": "ibge_indicators",
+  "summary": "IBGE: prices, unemployment, pay, output and GDP (replace).",
+  "schedule": "0 26 12 * * 1-5"
+ },
+ {
+  "job": "load_ipca_items",
+  "pipeline": "ipca_items",
+  "summary": "IBGE: inflation by item and area, the last three months (merge).",
+  "schedule": "0 8 13 8-13 * *"
+ },
+ {
   "job": "load_world_trade",
   "pipeline": "world_trade",
   "fetch": "world_trade",

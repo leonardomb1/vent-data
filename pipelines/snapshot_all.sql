@@ -78,3 +78,4 @@ LOAD INTO 's3://vent-data/serve/commodity_prices.parquet' REPLACE AS SELECT * FR
 LOAD INTO 's3://vent-data/serve/br_import_tariffs.parquet' REPLACE AS SELECT * FROM 's3://vent-data/lake/br_import_tariffs/' ORDER BY ncm;
 LOAD INTO 's3://vent-data/serve/br_tariff_exceptions.parquet' REPLACE AS SELECT * FROM 's3://vent-data/lake/br_tariff_exceptions/' ORDER BY ncm, list, ex, from_date;
 LOAD INTO 's3://vent-data/serve/us_import_tariffs.parquet' REPLACE AS SELECT * FROM 's3://vent-data/lake/us_import_tariffs/' ORDER BY code;
+LOAD INTO 's3://vent-data/serve/ipca_items.parquet' REPLACE AS SELECT * FROM 's3://vent-data/lake/ipca_items/' ORDER BY month, area_id, item_code;

@@ -11,8 +11,12 @@ shift
 if [ $# = 0 ] && [ -f "windmill/fetch/$name.ts" ]; then
   clean=()
   trap 'rm -rf -- "${clean[@]}"' EXIT
-  lib=$(sed -n '1s|^// with ||p' "windmill/fetch/$name.ts")
-  got=$(~/.bun/bin/bun -e "$(cat ${lib:+"windmill/fetch/$lib"} "windmill/fetch/$name.ts")
+  code=$(cat "windmill/fetch/$name.ts")
+  while [[ $code == "// with "* ]]; do
+    lib=${code%%$'\n'*}
+    code=$(cat "windmill/fetch/${lib#// with }")$'\n'${code#*$'\n'}
+  done
+  got=$(~/.bun/bin/bun -e "$code
     const g = await prepare();
     for (const f of g.clean) console.log('clean ' + f);
     for (const [k, v] of Object.entries(g.params)) console.log('param ' + k + '=' + v);")

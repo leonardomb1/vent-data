@@ -4,7 +4,7 @@ the job's parameters. jobs.json lists the jobs, their schedules and arguments. A
 job with `fetch` first runs prepare() of fetch/<fetch>.ts, which downloads a file
 and answers the pipeline's parameters and what to delete after the run (run.sh
 runs the same step by hand). A fetch file whose first line is `// with lib/<x>.ts`
-has that file, which others share, put in the line's place.
+has that file, which others share and may start the same way, put in its place.
 Run it after changing a pipeline, then redeploy the scripts it rewrote. Run with
 python3 -I from anywhere."""
 
@@ -21,7 +21,7 @@ for job in json.loads((here / "jobs.json").read_text()):
     args = "{ " + ", ".join(p["name"] for p in params) + " }" if params else "{}"
     flags = ", " + json.dumps(job["basalt_flags"]) if job.get("basalt_flags") else ""
     fetch = (here / "fetch" / f"{job['fetch']}.ts").read_text() if job.get("fetch") else ""
-    if fetch.startswith("// with "):
+    while fetch.startswith("// with "):
         lib, fetch = fetch.removeprefix("// with ").split("\n", 1)
         fetch = (here / "fetch" / lib).read_text() + fetch
     body = f'  return await runPipeline("{job["pipeline"]}", SQL, {args}{flags});\n'

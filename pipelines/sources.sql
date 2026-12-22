@@ -106,6 +106,16 @@ WITH t AS (
   UNION ALL SELECT 'births_state', count(*), max(fetched_at), CAST(max(month) AS VARCHAR) FROM 's3://vent-data/serve/births_state/'
   UNION ALL SELECT 'arbovirus_city', count(*), max(fetched_at), CAST(max(month) AS VARCHAR) FROM 's3://vent-data/serve/arbovirus_city/'
   UNION ALL SELECT 'population_ages', count(*), max(fetched_at), CAST(max(year) AS VARCHAR) FROM 's3://vent-data/serve/population_ages.parquet'
+  UNION ALL SELECT 'jobs_city', count(*), max(fetched_at), CAST(max(month) AS VARCHAR) FROM 's3://vent-data/serve/jobs_city.parquet'
+  UNION ALL SELECT 'jobs_activity', count(*), max(fetched_at), CAST(max(month) AS VARCHAR) FROM 's3://vent-data/serve/jobs_activity.parquet'
+  UNION ALL SELECT 'jobs_occupation', count(*), max(fetched_at), CAST(max(month) AS VARCHAR) FROM 's3://vent-data/serve/jobs_occupation.parquet'
+  UNION ALL SELECT 'jobs_stock', count(*), max(fetched_at), CAST(max(year) AS VARCHAR) FROM 's3://vent-data/serve/jobs_stock/'
+  UNION ALL SELECT 'jobs_stock_city', count(*), max(fetched_at), CAST(max(year) AS VARCHAR) FROM 's3://vent-data/serve/jobs_stock_city.parquet'
+  UNION ALL SELECT 'city_accounts', count(*), max(fetched_at), CAST(max(year) AS VARCHAR) FROM 's3://vent-data/serve/city_accounts/'
+  UNION ALL SELECT 'city_finances', count(*), max(fetched_at), CAST(max(year) AS VARCHAR) FROM 's3://vent-data/serve/city_finances.parquet'
+  UNION ALL SELECT 'farm_city', count(*), max(fetched_at), CAST(max(year) AS VARCHAR) FROM 's3://vent-data/serve/farm_city/'
+  UNION ALL SELECT 'ibge_indicators', count(*), max(fetched_at), CAST(max(date) AS VARCHAR) FROM 's3://vent-data/serve/ibge_indicators.parquet'
+  UNION ALL SELECT 'ipca_items', count(*), max(fetched_at), CAST(max(month) AS VARCHAR) FROM 's3://vent-data/serve/ipca_items.parquet'
   UNION ALL SELECT 'world_trade', (SELECT count(*) FROM 's3://vent-data/serve/world_trade/'), max(fetched_at), CAST(max(year) AS VARCHAR) FROM 's3://vent-data/serve/world_trade_pairs.parquet'
   UNION ALL SELECT 'world_trade_products', count(*), max(fetched_at), CAST(max(year) AS VARCHAR) FROM 's3://vent-data/serve/world_trade_products.parquet'
   UNION ALL SELECT 'br_import_tariffs', count(*), max(fetched_at), CAST(max(CAST(fetched_at AS DATE)) AS VARCHAR) FROM 's3://vent-data/serve/br_import_tariffs.parquet'
@@ -217,6 +227,16 @@ meta AS (
     ('births_state', '(SQL only)', 'DATASUS, SINASC', 'open data', 'monthly'),
     ('arbovirus_city', 'health/dengue', 'DATASUS, SINAN', 'open data', 'weekly'),
     ('population_ages', '(SQL only)', 'DATASUS', 'open data', 'yearly'),
+    ('jobs_city', 'jobs/city, jobs/sectors', 'MTE, Novo CAGED', 'open data', 'monthly'),
+    ('jobs_activity', 'jobs/activities', 'MTE, Novo CAGED', 'open data', 'monthly'),
+    ('jobs_occupation', 'jobs/occupations', 'MTE, Novo CAGED', 'open data', 'monthly'),
+    ('jobs_stock', 'jobs/employers', 'MTE, RAIS', 'open data', 'yearly'),
+    ('jobs_stock_city', 'jobs/stock', 'MTE, RAIS', 'open data', 'yearly'),
+    ('city_accounts', '(SQL only)', 'Tesouro Nacional, Siconfi', 'open data', 'yearly'),
+    ('city_finances', 'finances/city, finances/ranking', 'Tesouro Nacional, Siconfi', 'open data', 'yearly'),
+    ('farm_city', 'farm/city, farm/top_cities', 'IBGE, PAM and PPM', 'open data', 'yearly'),
+    ('ibge_indicators', 'brazil/indicators', 'IBGE, SIDRA', 'open data', 'monthly'),
+    ('ipca_items', 'brazil/ipca_items', 'IBGE, SIDRA', 'open data', 'monthly'),
     ('world_trade', 'trade/world_exporters, trade/opportunities', 'CEPII, BACI', 'Etalab open licence', 'yearly'),
     ('world_trade_products', 'trade/world_share', 'CEPII, BACI', 'Etalab open licence', 'yearly'),
     ('br_import_tariffs', 'trade/tariffs', 'MDIC, Gecex', 'open data', 'weekly'),
