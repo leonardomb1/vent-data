@@ -4,7 +4,7 @@
 --   deaths_state   by month, state, cause, sex and age group
 --   disease_codes  what each ICD-10 code of 3 and 4 characters is, in Portuguese
 -- Stillbirths are not in. A person whose city is not known counts in the state, or
--- under no state at all. The latest year or two are preliminary and still grow. The
+-- under no state at all. A few of the older ones have no month, only the year. The latest year or two are preliminary and still grow. The
 -- years' files are downloaded and unpacked first (windmill/fetch/datasus_deaths.ts).
 -- Brazilian federal open data.
 
@@ -49,7 +49,7 @@ FOR EACH ROW OF (SELECT y FROM (SELECT $years AS all_years FROM RANGE(1)) x CROS
     FROM d
   ),
   n AS (SELECT state, month, cause_code, sex, age_group, count(*) AS deaths FROM g GROUP BY state, month, cause_code, sex, age_group)
-  SELECT CAST($y AS INT) AS year, CAST($y || '-' || n.month || '-01' AS DATE) AS month, s.uf, n.cause_code, n.sex, n.age_group, n.deaths, now() AS fetched_at
+  SELECT CAST($y AS INT) AS year, TRY_CAST($y || '-' || n.month || '-01' AS DATE) AS month, s.uf, n.cause_code, n.sex, n.age_group, n.deaths, now() AS fetched_at
   FROM n LEFT JOIN states s ON s.code = n.state
   ORDER BY cause_code, uf, month;
 END FOR;

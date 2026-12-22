@@ -48,7 +48,7 @@ FOR EACH ROW OF (SELECT y FROM (SELECT $years AS all_years FROM RANGE(1)) x CROS
            count(CASE WHEN visits = '4' THEN 1 END) AS prenatal_7_visits_or_more
     FROM b GROUP BY state, month
   )
-  SELECT CAST($y AS INT) AS year, CAST($y || '-' || n.month || '-01' AS DATE) AS month, s.uf, n.births, n.boys, n.girls, n.cesareans, n.mothers_under_20, n.mothers_35_or_older,
+  SELECT CAST($y AS INT) AS year, TRY_CAST($y || '-' || n.month || '-01' AS DATE) AS month, s.uf, n.births, n.boys, n.girls, n.cesareans, n.mothers_under_20, n.mothers_35_or_older,
          n.premature, n.low_weight, n.twins_or_more, n.prenatal_7_visits_or_more, now() AS fetched_at
   FROM n LEFT JOIN states s ON s.code = n.state
   ORDER BY uf, month;
