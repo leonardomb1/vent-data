@@ -8,8 +8,9 @@
 -- over `paid_hires`: as the ministry does, it leaves out on-call work and pay under
 -- 0.3 or over 150 minimum wages. Each month also brings moves of earlier months,
 -- declared late or struck out, so a month settles over the year after it; the
--- counts here follow the date of the move with every correction so far. Civil
--- servants and informal work are not in CAGED. The files are downloaded and unpacked
+-- counts here follow the date of the move with every correction so far. A few
+-- moves name no city, or no state either: their rows have none. Civil servants and
+-- informal work are not in CAGED. The files are downloaded and unpacked
 -- first (windmill/fetch/caged.ts). Brazilian federal open data.
 
 -- The folder of the prepared files and their months, comma-separated.
@@ -49,14 +50,15 @@ WITH sections (section, sector) AS (
          ('L', 'Real estate'), ('M', 'Professional and technical services'), ('N', 'Administrative and support services'), ('O', 'Government'), ('P', 'Education'), ('Q', 'Health and social care'),
          ('R', 'Arts, culture and sport'), ('S', 'Other services'), ('T', 'Household work'), ('U', 'International bodies'), ('Z', 'Not stated')
 ),
+states AS (SELECT substr(CAST(municipality_id AS VARCHAR), 1, 2) AS code, min(uf) AS uf FROM 's3://vent-data/serve/municipalities.parquet' GROUP BY substr(CAST(municipality_id AS VARCHAR), 1, 2)),
 g AS (
-  SELECT month, city, section, sum(hires) AS hires, sum(dismissals) AS dismissals, sum(paid_hires) AS paid_hires, sum(pay_total) AS pay_total
-  FROM 's3://vent-data/lake/caged/' GROUP BY month, city, section
+  SELECT month, state, city, section, sum(hires) AS hires, sum(dismissals) AS dismissals, sum(paid_hires) AS paid_hires, sum(pay_total) AS pay_total
+  FROM 's3://vent-data/lake/caged/' GROUP BY month, state, city, section
 )
-SELECT make_date(CAST(substr(g.month, 1, 4) AS INT), CAST(substr(g.month, 5, 2) AS INT), 1) AS month, m.municipality_id, m.municipality, m.uf, g.section, s.sector,
+SELECT make_date(CAST(substr(g.month, 1, 4) AS INT), CAST(substr(g.month, 5, 2) AS INT), 1) AS month, m.municipality_id, m.municipality, coalesce(m.uf, t.uf) AS uf, g.section, s.sector,
        g.hires, g.dismissals, g.hires - g.dismissals AS balance, round(g.pay_total / NULLIF(g.paid_hires, 0), 2) AS hire_pay_brl, g.paid_hires, now() AS fetched_at
-FROM g JOIN 's3://vent-data/serve/municipalities.parquet' m ON substr(CAST(m.municipality_id AS VARCHAR), 1, 6) = CASE WHEN g.city LIKE '53%' THEN '530010' ELSE g.city END
-LEFT JOIN sections s ON s.section = g.section
+FROM g LEFT JOIN 's3://vent-data/serve/municipalities.parquet' m ON substr(CAST(m.municipality_id AS VARCHAR), 1, 6) = CASE WHEN g.city LIKE '53%' THEN '530010' ELSE g.city END
+LEFT JOIN sections s ON s.section = g.section LEFT JOIN states t ON t.code = g.state
 ORDER BY municipality_id, section, month;
 
 LOAD INTO 's3://vent-data/serve/jobs_activity.parquet' REPLACE AS
