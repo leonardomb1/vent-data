@@ -20,10 +20,13 @@ const DIR = `/tmp/windmill/cache/basalt/${VERSION}`;
 const R2_ENDPOINT = "https://b901efb351651d45aab5fd7cd56fb105.r2.cloudflarestorage.com";
 
 /** A run that could not connect to a source is run again, up to RUNS times in
- * all: some government sites fail a TLS handshake now and then. Every pipeline
- * merges or replaces, so a second run repeats no row. */
+ * all: some government sites fail a TLS handshake now and then. So is one whose
+ * commit to a Delta table lost to another job's, as a merge and the daily upkeep
+ * may meet; basalt then commits nothing. Every pipeline merges or replaces, so a
+ * second run repeats no row. */
 const RUNS = 5;
 const NOT_REACHED = /TlsInitializationFailed|ConnectionRefused|ConnectionResetByPeer|ConnectionTimedOut|UnknownHostName|TemporaryNameServerFailure/;
+const LOST_COMMIT = /could not commit to Delta table .*(committed concurrently|created the table first|lost the race)/;
 
 export type Metrics = {
   rows_read: number;
@@ -115,8 +118,10 @@ export async function runPipeline(name: string, sql: string, params: Record<stri
     const c = await spawn(bin, ["check", file, ...p], env);
     if (c.code !== 0) throw new Error(`basalt check ${name} (exit ${c.code}): ${firstError(c.stderr)}`);
     let r = await spawn(bin, ["run", file, ...p, ...flags, "--log-format", "json"], env);
-    for (let again = 1; r.code !== 0 && again < RUNS && NOT_REACHED.test(firstError(r.stderr)); again++) {
-      console.log(`run ${again} did not reach its source, trying again: ${firstError(r.stderr).slice(0, 300)}`);
+    for (let again = 1; r.code !== 0 && again < RUNS; again++) {
+      const why = firstError(r.stderr);
+      if (!NOT_REACHED.test(why) && !LOST_COMMIT.test(why)) break;
+      console.log(`run ${again} ${LOST_COMMIT.test(why) ? "lost its commit to another job" : "did not reach its source"}, trying again: ${why.slice(0, 300)}`);
       await Bun.sleep(5000 * again);
       r = await spawn(bin, ["run", file, ...p, ...flags, "--log-format", "json"], env);
     }
