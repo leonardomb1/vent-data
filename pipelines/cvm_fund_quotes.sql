@@ -12,7 +12,9 @@
 -- one with the larger net assets is kept, so a run always keeps the same one.
 -- Data from CVM's open-data portal (ODbL).
 -- The files are read as text (all_varchar, basalt 0.19.1):
--- a quota has more digits than a float keeps.
+-- a quota has more digits than a float keeps. The table has deletion vectors, as
+-- a merge touches two months of three years: it writes those rows only, not the
+-- file they were in.
 
 -- Months back to refetch, the current one included; larger values backfill to
 -- 2023-12.
@@ -23,7 +25,7 @@ FOR EACH ROW OF (
   FROM RANGE($months)
 ) AS (ym)
   SEQUENTIAL ON ERROR CONTINUE
-  LOAD INTO 's3://vent-data/lake/cvm_fund_quotes/' WITH (format = 'delta') UPSERT ON (cnpj, subclass, date) AS
+  LOAD INTO 's3://vent-data/lake/cvm_fund_quotes/' WITH (format = 'delta', table_properties = 'delta.enableDeletionVectors=true') UPSERT ON (cnpj, subclass, date) AS
   SELECT translate(CNPJ_FUNDO_CLASSE, './-', '') AS cnpj,
          COALESCE(ID_SUBCLASSE, '') AS subclass,
          CAST(DT_COMPTC AS DATE) AS date,
