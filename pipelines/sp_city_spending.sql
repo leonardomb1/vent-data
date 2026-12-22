@@ -108,6 +108,7 @@ FOR EACH ROW OF (SELECT y FROM (SELECT $current AS y FROM RANGE(1)) x WHERE y <>
   SELECT * FROM 's3://vent-data/lake/sp_city_income/${y}/' ORDER BY municipality_id, item, month, line_id;
 END FOR;
 
+-- One file a year sorted by city, which cities/[municipality_id]/suppliers reads.
 FOR EACH ROW OF (SELECT y FROM (SELECT $years AS all_years FROM RANGE(1)) x CROSS JOIN UNNEST(SPLIT(all_years, ',')) AS y WHERE y <> '') AS (y)
   SEQUENTIAL
   LOAD INTO 's3://vent-data/lake/sp_city_suppliers/${y}.parquet' REPLACE AS
@@ -117,7 +118,8 @@ FOR EACH ROW OF (SELECT y FROM (SELECT $years AS all_years FROM RANGE(1)) x CROS
          sum(CASE WHEN stage = 'paid' THEN 1 ELSE 0 END) AS payments, max(CASE WHEN stage = 'paid' THEN spent_on END) AS last_paid_on, now() AS fetched_at
   FROM 's3://vent-data/serve/sp_city_spending/${y}.parquet'
   WHERE NOT payroll AND NOT between_bodies
-  GROUP BY year, municipality_id, municipality, body, supplier_kind, supplier_id, CASE WHEN supplier_kind = 'company' THEN '' ELSE supplier END;
+  GROUP BY year, municipality_id, municipality, body, supplier_kind, supplier_id, CASE WHEN supplier_kind = 'company' THEN '' ELSE supplier END
+  ORDER BY municipality_id, supplier_id, body;
 END FOR;
 
 LOAD INTO 's3://vent-data/serve/sp_city_suppliers.parquet' REPLACE AS
