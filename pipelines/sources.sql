@@ -101,6 +101,11 @@ WITH t AS (
   UNION ALL SELECT 'us_company_accounts', count(*), max(fetched_at), CAST(max(filed_on) AS VARCHAR) FROM 's3://vent-data/serve/us_company_accounts.parquet'
   UNION ALL SELECT 'us_company_facts', (SELECT count(*) FROM 's3://vent-data/serve/us_company_facts.parquet'), max(fetched_at), CAST(max(filed_on) AS VARCHAR) FROM 's3://vent-data/serve/us_company_accounts.parquet'
   UNION ALL SELECT 'commodity_prices', count(*), max(fetched_at), CAST(max(month) AS VARCHAR) FROM 's3://vent-data/serve/commodity_prices.parquet'
+  UNION ALL SELECT 'deaths_state', count(*), max(fetched_at), CAST(max(month) AS VARCHAR) FROM 's3://vent-data/serve/deaths_state/'
+  UNION ALL SELECT 'births_city', count(*), max(fetched_at), CAST(max(year) AS VARCHAR) FROM 's3://vent-data/serve/births_city/'
+  UNION ALL SELECT 'births_state', count(*), max(fetched_at), CAST(max(month) AS VARCHAR) FROM 's3://vent-data/serve/births_state/'
+  UNION ALL SELECT 'arbovirus_city', count(*), max(fetched_at), CAST(max(month) AS VARCHAR) FROM 's3://vent-data/serve/arbovirus_city/'
+  UNION ALL SELECT 'population_ages', count(*), max(fetched_at), CAST(max(year) AS VARCHAR) FROM 's3://vent-data/serve/population_ages.parquet'
   UNION ALL SELECT 'world_trade', (SELECT count(*) FROM 's3://vent-data/serve/world_trade/'), max(fetched_at), CAST(max(year) AS VARCHAR) FROM 's3://vent-data/serve/world_trade_pairs.parquet'
   UNION ALL SELECT 'world_trade_products', count(*), max(fetched_at), CAST(max(year) AS VARCHAR) FROM 's3://vent-data/serve/world_trade_products.parquet'
   UNION ALL SELECT 'br_import_tariffs', count(*), max(fetched_at), CAST(max(CAST(fetched_at AS DATE)) AS VARCHAR) FROM 's3://vent-data/serve/br_import_tariffs.parquet'
@@ -207,6 +212,11 @@ meta AS (
     ('us_company_accounts', 'us/companies, us/company, us/top_companies', 'US SEC, EDGAR', 'public domain', 'weekly'),
     ('us_company_facts', '(SQL only)', 'US SEC, EDGAR', 'public domain', 'weekly'),
     ('commodity_prices', 'commodities/prices, commodities/history', 'World Bank, Pink Sheet', 'CC BY 4.0', 'monthly'),
+    ('deaths_state', 'health/deaths, health/death_trend', 'DATASUS, SIM', 'open data', 'monthly'),
+    ('births_city', 'health/births', 'DATASUS, SINASC', 'open data', 'monthly'),
+    ('births_state', '(SQL only)', 'DATASUS, SINASC', 'open data', 'monthly'),
+    ('arbovirus_city', 'health/dengue', 'DATASUS, SINAN', 'open data', 'weekly'),
+    ('population_ages', '(SQL only)', 'DATASUS', 'open data', 'yearly'),
     ('world_trade', 'trade/world_exporters, trade/opportunities', 'CEPII, BACI', 'Etalab open licence', 'yearly'),
     ('world_trade_products', 'trade/world_share', 'CEPII, BACI', 'Etalab open licence', 'yearly'),
     ('br_import_tariffs', 'trade/tariffs', 'MDIC, Gecex', 'open data', 'weekly'),

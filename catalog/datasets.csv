@@ -32,7 +32,14 @@ tse_elections,government_br,Elections; candidates; campaign finance,TSE,https://
 dou,government_br,Official gazette acts (Diário Oficial da União),Imprensa Nacional,https://inlabs.in.gov.br,open data; INLABS sign-up,attribution,daily,planned,wave 3; needs an INLABS account
 ibge_agro,agro_br,Crop and livestock production by municipality (PAM/PPM),IBGE,https://servicodados.ibge.gov.br,Brazilian federal open data (attribution),attribution,yearly,planned,wave 2
 cepea,agro_br,Commodity price indices,CEPEA,https://www.cepea.org.br,restricted use,no,daily,excluded,not open for republication
-datasus,health_br,Deaths; notifiable diseases; hospital admissions,DATASUS,ftp://ftp.datasus.gov.br,open data,attribution,monthly,blocked,FTP refuses greencrest; needs a Brazilian address
+deaths_city,health_br,Deaths in Brazil by year; city of residence and cause (ICD-10; 3 characters) since 1996,DATASUS SIM,ftp://ftp.datasus.gov.br,Brazilian federal open data (attribution),attribution,monthly,planned,counts only; whether to serve causes city by city is being decided
+deaths_state,health_br,Deaths in Brazil by month; state; cause; sex and age group since 1996,DATASUS SIM,ftp://ftp.datasus.gov.br,Brazilian federal open data (attribution),attribution,monthly,live,counts only; no record of a person
+disease_codes,health_br,ICD-10 codes of diseases and causes of death with their names in Portuguese,DATASUS,ftp://ftp.datasus.gov.br,Brazilian federal open data (attribution),attribution,monthly,live,
+births_city,health_br,Births in Brazil by year and city: cesareans; young and older mothers; premature; low weight; prenatal visits; since 1996,DATASUS SINASC,ftp://ftp.datasus.gov.br,Brazilian federal open data (attribution),attribution,monthly,live,counts only; no record of a person
+births_state,health_br,Births in Brazil by month and state with the same counts as births_city since 1996,DATASUS SINASC,ftp://ftp.datasus.gov.br,Brazilian federal open data (attribution),attribution,monthly,live,counts only; no record of a person
+arbovirus_city,health_br,Dengue; chikungunya and Zika: probable cases and deaths by month and city; dengue since 2000,DATASUS SINAN,ftp://ftp.datasus.gov.br,Brazilian federal open data (attribution),attribution,weekly,live,counts only; no record of a person
+population_ages,health_br,People of each Brazilian city by year; sex and age group since 2000 (health ministry estimates),DATASUS,ftp://ftp.datasus.gov.br,Brazilian federal open data (attribution),attribution,yearly,live,
+datasus,health_br,Hospital admissions and other notifiable diseases,DATASUS,ftp://ftp.datasus.gov.br,Brazilian federal open data (attribution),attribution,monthly,planned,16.6 GB of admissions since 2008 over a slow FTP server
 ans,health_br,Health plans; beneficiaries; complaints,ANS,https://dadosabertos.ans.gov.br,open data,attribution,monthly,planned,wave 2
 anvisa,health_br,Registered drugs and regulated prices (CMED),ANVISA,https://dados.anvisa.gov.br,open data,attribution,monthly,planned,wave 2
 inpe_deforestation,environment,Amazon deforestation (PRODES/DETER),INPE,https://terrabrasilis.dpi.inpe.br,open data,attribution,daily,planned,wave 2

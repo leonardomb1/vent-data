@@ -543,6 +543,38 @@
   "schedule": "0 24 16 3,5,8 * *"
  },
  {
+  "job": "load_datasus_deaths",
+  "pipeline": "datasus_deaths",
+  "fetch": "datasus_deaths",
+  "summary": "DATASUS: deaths by cause, place, sex and age, the last two years.",
+  "schedule": "0 23 0 6,20 * *",
+  "tag": "heavy"
+ },
+ {
+  "job": "load_datasus_births",
+  "pipeline": "datasus_births",
+  "fetch": "datasus_births",
+  "summary": "DATASUS: births by place, the last two years.",
+  "schedule": "0 51 1 7,21 * *",
+  "tag": "heavy"
+ },
+ {
+  "job": "load_datasus_arboviruses",
+  "pipeline": "datasus_arboviruses",
+  "fetch": "datasus_arboviruses",
+  "summary": "DATASUS: dengue, chikungunya and Zika by city, the last two years.",
+  "schedule": "0 36 0 * * 3",
+  "tag": "heavy"
+ },
+ {
+  "job": "load_datasus_population",
+  "pipeline": "datasus_population",
+  "fetch": "datasus_population",
+  "summary": "DATASUS: people by city, sex and age since 2000.",
+  "schedule": "0 12 2 11 * *",
+  "tag": "heavy"
+ },
+ {
   "job": "load_world_trade",
   "pipeline": "world_trade",
   "fetch": "world_trade",
