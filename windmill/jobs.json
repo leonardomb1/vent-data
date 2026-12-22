@@ -528,6 +528,14 @@
   "tag": "heavy"
  },
  {
+  "job": "load_us_companies",
+  "pipeline": "us_companies",
+  "fetch": "us_companies",
+  "summary": "SEC: every figure US listed companies report, and their main lines (replace).",
+  "schedule": "0 37 8 * * 0,4",
+  "tag": "heavy"
+ },
+ {
   "job": "maintain",
   "pipeline": "maintain",
   "summary": "Daily upkeep of the vent-data lake: compaction and vacuum of every table.",

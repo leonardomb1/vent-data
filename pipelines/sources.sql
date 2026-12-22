@@ -98,6 +98,8 @@ WITH t AS (
   UNION ALL SELECT 'us_trade_monthly', (SELECT count(*) FROM 's3://vent-data/serve/us_trade_monthly/'), max(fetched_at), CAST(max(month) AS VARCHAR) FROM 's3://vent-data/serve/us_trade_countries.parquet'
   UNION ALL SELECT 'us_trade_products', count(*), max(fetched_at), CAST(max(month) AS VARCHAR) FROM 's3://vent-data/serve/us_trade_products.parquet'
   UNION ALL SELECT 'us_trade_countries', count(*), max(fetched_at), CAST(max(month) AS VARCHAR) FROM 's3://vent-data/serve/us_trade_countries.parquet'
+  UNION ALL SELECT 'us_company_accounts', count(*), max(fetched_at), CAST(max(filed_on) AS VARCHAR) FROM 's3://vent-data/serve/us_company_accounts.parquet'
+  UNION ALL SELECT 'us_company_facts', (SELECT count(*) FROM 's3://vent-data/serve/us_company_facts.parquet'), max(fetched_at), CAST(max(filed_on) AS VARCHAR) FROM 's3://vent-data/serve/us_company_accounts.parquet'
 ),
 meta AS (
   SELECT * FROM (VALUES
@@ -192,7 +194,9 @@ meta AS (
     ('us_labor_data', 'us/inflation, us/jobs, us/state_jobs', 'US Bureau of Labor Statistics', 'public domain', 'business days'),
     ('us_trade_monthly', 'us/trade_products', 'US Census Bureau', 'public domain', 'monthly'),
     ('us_trade_products', '(SQL only)', 'US Census Bureau', 'public domain', 'monthly'),
-    ('us_trade_countries', 'us/trade_partners, us/trade_country', 'US Census Bureau', 'public domain', 'monthly')
+    ('us_trade_countries', 'us/trade_partners, us/trade_country', 'US Census Bureau', 'public domain', 'monthly'),
+    ('us_company_accounts', 'us/companies, us/company, us/top_companies', 'US SEC, EDGAR', 'public domain', 'weekly'),
+    ('us_company_facts', '(SQL only)', 'US SEC, EDGAR', 'public domain', 'weekly')
   ) AS m(tbl, endpoints, publisher, terms, refresh)
 )
 SELECT t.tbl AS table_name, m.endpoints, t.n AS rows, t.latest AS data_reaches,
