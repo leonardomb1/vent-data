@@ -19,12 +19,15 @@ const SHA256 = "a1818eee5667305e7a6bc754b533dc667648fbf21733050360d19e97f14d7fe6
 const DIR = `/tmp/windmill/cache/basalt/${VERSION}`;
 const R2_ENDPOINT = "https://b901efb351651d45aab5fd7cd56fb105.r2.cloudflarestorage.com";
 
-/** A run that could not connect to a source is run again, up to RUNS times in
- * all: some government sites fail a TLS handshake now and then. So is one whose
+/** A run that failed for a while only is run again, up to RUNS times in all: one
+ * basalt ends with TRANSIENT (a connection lost, even part way through a file, a
+ * busy server, a file replaced as it was read), and one that could not connect to
+ * a source, as some government sites fail a TLS handshake now and then. So is one whose
  * commit to a Delta table lost to another job's, as a merge and the daily upkeep
  * may meet; basalt then commits nothing. Every pipeline merges or replaces, so a
  * second run repeats no row. */
 const RUNS = 5;
+const TRANSIENT = 75;
 const NOT_REACHED = /TlsInitializationFailed|ConnectionRefused|ConnectionResetByPeer|ConnectionTimedOut|UnknownHostName|TemporaryNameServerFailure/;
 const LOST_COMMIT = /could not commit to Delta table .*(committed concurrently|created the table first|lost the race)/;
 
@@ -120,8 +123,8 @@ export async function runPipeline(name: string, sql: string, params: Record<stri
     let r = await spawn(bin, ["run", file, ...p, ...flags, "--log-format", "json"], env);
     for (let again = 1; r.code !== 0 && again < RUNS; again++) {
       const why = firstError(r.stderr);
-      if (!NOT_REACHED.test(why) && !LOST_COMMIT.test(why)) break;
-      console.log(`run ${again} ${LOST_COMMIT.test(why) ? "lost its commit to another job" : "did not reach its source"}, trying again: ${why.slice(0, 300)}`);
+      if (r.code !== TRANSIENT && !NOT_REACHED.test(why) && !LOST_COMMIT.test(why)) break;
+      console.log(`run ${again} ${LOST_COMMIT.test(why) ? "lost its commit to another job" : "failed on its source or connection"}, trying again: ${why.slice(0, 300)}`);
       await Bun.sleep(5000 * again);
       r = await spawn(bin, ["run", file, ...p, ...flags, "--log-format", "json"], env);
     }
