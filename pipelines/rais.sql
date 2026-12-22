@@ -7,7 +7,8 @@
 -- under their own statute and `government_jobs` all those of public bodies. Jobs are
 -- counted where the employer's branch is, which for a state government is often its
 -- capital. The way employers declare changed as they moved to eSocial, all of them by
--- 2022, so a jump about then may be the count and not the jobs. The files are
+-- 2022, so a jump about then may be the count and not the jobs. In 2006 to 2008 one or
+-- two jobs in a hundred have no activity stated. The files are
 -- downloaded and counted first (windmill/fetch/rais.ts). Brazilian federal open data.
 
 -- The folder of the prepared files and their years, comma-separated.
@@ -32,7 +33,7 @@ FOR EACH ROW OF (SELECT y FROM (SELECT $years AS all_years FROM RANGE(1)) x CROS
     FROM (SELECT * FROM '${dir}/${year}.csv' WITH (format = 'csv', delimiter = ';', all_varchar = true)) f
     GROUP BY CASE WHEN city LIKE '53%' THEN '530010' ELSE city END, activity
   )
-  SELECT CAST($year AS INT) AS year, m.municipality_id, m.municipality, m.uf, d.section, d.sector, g.activity AS activity_code, n.name AS activity,
+  SELECT CAST($year AS INT) AS year, m.municipality_id, m.municipality, m.uf, coalesce(d.section, 'Z') AS section, coalesce(d.sector, 'Not stated') AS sector, CASE WHEN g.activity NOT LIKE '%-1' THEN g.activity END AS activity_code, n.name AS activity,
          g.employers, g.jobs, g.statutory_jobs, g.government_jobs, now() AS fetched_at
   FROM g LEFT JOIN 's3://vent-data/serve/municipalities.parquet' m ON substr(CAST(m.municipality_id AS VARCHAR), 1, 6) = g.city
   LEFT JOIN divisions d ON d.division = substr(g.activity, 1, 2) LEFT JOIN names n ON n.code = g.activity
