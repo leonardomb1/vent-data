@@ -655,6 +655,27 @@
   "tag": "heavy"
  },
  {
+  "job": "load_open_tenders",
+  "pipeline": "open_tenders",
+  "fetch": "open_tenders",
+  "summary": "PNCP: tenders still taking offers in all of Brazil (replace).",
+  "schedule": "0 17 6,12,18 * * *"
+ },
+ {
+  "job": "load_sp_city_spending",
+  "pipeline": "sp_city_spending",
+  "fetch": "sp_city_spending",
+  "summary": "TCE-SP: what São Paulo's cities spend and take in this year, through the relay in Brazil (replace).",
+  "schedule": "0 38 21 * * 6",
+  "basalt_flags": [
+   "--op-memory",
+   "6GiB",
+   "--spill-cap",
+   "40GiB"
+  ],
+  "tag": "heavy"
+ },
+ {
   "job": "maintain",
   "pipeline": "maintain",
   "summary": "Daily upkeep of the vent-data lake: compaction and vacuum of every table.",

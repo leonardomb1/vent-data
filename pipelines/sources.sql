@@ -124,6 +124,10 @@ WITH t AS (
   UNION ALL SELECT 'us_trade_ports', (SELECT count(*) FROM 's3://vent-data/serve/us_trade_ports/'), max(fetched_at), (SELECT CAST(max(month) AS VARCHAR) FROM 's3://vent-data/serve/us_trade_ports/' WHERE year >= year(current_date - INTERVAL 120 DAY)) FROM 's3://vent-data/serve/us_trade_port_names.parquet'
   UNION ALL SELECT 'eu_trade', (SELECT count(*) FROM 's3://vent-data/serve/eu_trade/'), max(fetched_at), CAST(max(month) AS VARCHAR) FROM 's3://vent-data/serve/eu_trade_countries.parquet'
   UNION ALL SELECT 'uk_trade', (SELECT count(*) FROM 's3://vent-data/serve/uk_trade/'), max(fetched_at), CAST(max(month) AS VARCHAR) FROM 's3://vent-data/serve/uk_trade_countries.parquet'
+  UNION ALL SELECT 'open_tenders', count(*), max(fetched_at), CAST(max(CAST(published_at AS DATE)) AS VARCHAR) FROM 's3://vent-data/serve/open_tenders.parquet'
+  UNION ALL SELECT 'sp_city_spending', (SELECT count(*) FROM 's3://vent-data/serve/sp_city_spending/'), max(fetched_at), CAST(max(last_paid_on) AS VARCHAR) FROM 's3://vent-data/serve/sp_city_suppliers.parquet' WHERE last_paid_on <= current_date
+  UNION ALL SELECT 'sp_city_suppliers', count(*), max(fetched_at), CAST(max(year) AS VARCHAR) FROM 's3://vent-data/serve/sp_city_suppliers.parquet'
+  UNION ALL SELECT 'sp_city_income', count(*), max(fetched_at), CAST(max(month) AS VARCHAR) FROM 's3://vent-data/serve/sp_city_income/'
 ),
 meta AS (
   SELECT * FROM (VALUES
@@ -244,7 +248,11 @@ meta AS (
     ('trade_ports', 'trade/ports, trade/port_products', 'MDIC, Comex Stat', 'open data', 'monthly'),
     ('us_trade_ports', 'us/trade_ports', 'US Census Bureau', 'public domain', 'monthly'),
     ('eu_trade', 'trade/europe', 'Eurostat, Comext', 'reuse with credit', 'monthly'),
-    ('uk_trade', 'trade/europe', 'HM Revenue & Customs', 'OGL v3.0', 'monthly')
+    ('uk_trade', 'trade/europe', 'HM Revenue & Customs', 'OGL v3.0', 'monthly'),
+    ('open_tenders', 'contracts/open_tenders', 'PNCP', 'open data', '8 hours'),
+    ('sp_city_spending', 'cities/[municipality_id]/purchases', 'TCE-SP', 'open data', 'weekly'),
+    ('sp_city_suppliers', 'cities/[municipality_id]/suppliers, contracts/sp_city_sales', 'TCE-SP', 'open data', 'weekly'),
+    ('sp_city_income', 'cities/[municipality_id]/income', 'TCE-SP', 'open data', 'weekly')
   ) AS m(tbl, endpoints, publisher, terms, refresh)
 )
 SELECT t.tbl AS table_name, m.endpoints, t.n AS rows, t.latest AS data_reaches,
