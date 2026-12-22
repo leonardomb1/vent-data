@@ -14,8 +14,8 @@ import * as wmill from "windmill-client";
 import { createHash } from "node:crypto";
 import { chmod, mkdir, rename, stat, writeFile, rm } from "node:fs/promises";
 
-const VERSION = "v0.19.3";
-const SHA256 = "64de0889d0ea103909a17a7bbb70c71c95fe162f8c8d23a34ca92892acde7440";
+const VERSION = "v0.19.4";
+const SHA256 = "a1818eee5667305e7a6bc754b533dc667648fbf21733050360d19e97f14d7fe6";
 const DIR = `/tmp/windmill/cache/basalt/${VERSION}`;
 const R2_ENDPOINT = "https://b901efb351651d45aab5fd7cd56fb105.r2.cloudflarestorage.com";
 
