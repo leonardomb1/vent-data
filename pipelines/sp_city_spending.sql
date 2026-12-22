@@ -15,8 +15,9 @@
 -- pays another, which counts twice in the city's total. `description` is kept on the
 -- `committed` and `increased` lines alone; join on city, body and `commitment` for the rest.
 -- `supplier_id` is a company's CNPJ; a person's is masked by the court to six digits,
--- so two people may share one. Payroll often bears the body's own CNPJ. Checked against
--- the Treasury's yearly accounts (Siconfi) for Indaiatuba: committed and paid agree.
+-- so two people may share one. Payroll often bears the body's own CNPJ. Against the Treasury's yearly accounts
+-- (Siconfi), committed and paid are the same in 12 of 12 cities in 2022 and 2025; in
+-- older years a few sent the court less (Santos is 11% short in 2016 and 2019).
 -- The court publishes what each city sent, before auditing it. Reais of the day. The
 -- files are downloaded first (windmill/fetch/sp_city_spending.ts). Data: TCE-SP.
 
@@ -26,8 +27,11 @@ PARAM dir STRING;
 PARAM years STRING;
 PARAM current STRING;
 
+-- Three cities bear an older spelling in the files up to 2019.
 CREATE VIEW places AS
-SELECT municipality_id, municipality, lower(strip_accents(replace(municipality, '''', ' '))) AS name FROM 's3://vent-data/serve/municipalities.parquet' WHERE uf = 'SP';
+WITH m AS (SELECT municipality_id, municipality, lower(strip_accents(replace(municipality, '''', ' '))) AS name FROM 's3://vent-data/serve/municipalities.parquet' WHERE uf = 'SP')
+SELECT municipality_id, municipality, name FROM m
+UNION ALL SELECT municipality_id, municipality, CASE municipality_id WHEN 3506607 THEN 'biritiba-mirim' WHEN 3516101 THEN 'florinia' ELSE 'sao luis do paraitinga' END FROM m WHERE municipality_id IN (3506607, 3516101, 3550001);
 
 -- The supplier's kind and number come in one column or, in the yearly files since
 -- 2018, in two: one loop reads each layout.
