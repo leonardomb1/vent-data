@@ -74,3 +74,4 @@ LOAD INTO 's3://vent-data/serve/us_federal_debt.parquet' REPLACE AS SELECT * FRO
 LOAD INTO 's3://vent-data/serve/us_federal_budget.parquet' REPLACE AS SELECT * FROM 's3://vent-data/lake/us_federal_budget/' ORDER BY month, flow, category;
 LOAD INTO 's3://vent-data/serve/ecb_fx.parquet' REPLACE AS SELECT * FROM 's3://vent-data/lake/ecb_fx/' ORDER BY currency, date;
 LOAD INTO 's3://vent-data/serve/us_labor_data.parquet' REPLACE AS SELECT * FROM 's3://vent-data/lake/us_labor_data/' ORDER BY series_id, date;
+LOAD INTO 's3://vent-data/serve/commodity_prices.parquet' REPLACE AS SELECT * FROM 's3://vent-data/lake/commodity_prices/' ORDER BY commodity, month;

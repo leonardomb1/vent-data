@@ -100,6 +100,7 @@ WITH t AS (
   UNION ALL SELECT 'us_trade_countries', count(*), max(fetched_at), CAST(max(month) AS VARCHAR) FROM 's3://vent-data/serve/us_trade_countries.parquet'
   UNION ALL SELECT 'us_company_accounts', count(*), max(fetched_at), CAST(max(filed_on) AS VARCHAR) FROM 's3://vent-data/serve/us_company_accounts.parquet'
   UNION ALL SELECT 'us_company_facts', (SELECT count(*) FROM 's3://vent-data/serve/us_company_facts.parquet'), max(fetched_at), CAST(max(filed_on) AS VARCHAR) FROM 's3://vent-data/serve/us_company_accounts.parquet'
+  UNION ALL SELECT 'commodity_prices', count(*), max(fetched_at), CAST(max(month) AS VARCHAR) FROM 's3://vent-data/serve/commodity_prices.parquet'
 ),
 meta AS (
   SELECT * FROM (VALUES
@@ -196,7 +197,8 @@ meta AS (
     ('us_trade_products', '(SQL only)', 'US Census Bureau', 'public domain', 'monthly'),
     ('us_trade_countries', 'us/trade_partners, us/trade_country', 'US Census Bureau', 'public domain', 'monthly'),
     ('us_company_accounts', 'us/companies, us/company, us/top_companies', 'US SEC, EDGAR', 'public domain', 'weekly'),
-    ('us_company_facts', '(SQL only)', 'US SEC, EDGAR', 'public domain', 'weekly')
+    ('us_company_facts', '(SQL only)', 'US SEC, EDGAR', 'public domain', 'weekly'),
+    ('commodity_prices', 'commodities/prices, commodities/history', 'World Bank, Pink Sheet', 'CC BY 4.0', 'monthly')
   ) AS m(tbl, endpoints, publisher, terms, refresh)
 )
 SELECT t.tbl AS table_name, m.endpoints, t.n AS rows, t.latest AS data_reaches,
