@@ -543,6 +543,45 @@
   "schedule": "0 24 16 3,5,8 * *"
  },
  {
+  "job": "load_world_trade",
+  "pipeline": "world_trade",
+  "fetch": "world_trade",
+  "summary": "CEPII: trade between every two countries by product (replace; a new version each January).",
+  "schedule": "0 11 2 5 2 *",
+  "tag": "heavy"
+ },
+ {
+  "job": "load_import_tariffs",
+  "pipeline": "import_tariffs",
+  "fetch": "import_tariffs",
+  "summary": "Gecex and USITC: import tariffs of Brazil and the US (replace).",
+  "schedule": "0 46 9 * * 2"
+ },
+ {
+  "job": "load_us_trade_ports",
+  "pipeline": "us_trade_ports",
+  "fetch": "us_trade_ports",
+  "summary": "US Census: foreign trade by port, the last three months (replace the months).",
+  "schedule": "0 19 6 9,16 * *",
+  "tag": "heavy"
+ },
+ {
+  "job": "load_eu_trade",
+  "pipeline": "eu_trade",
+  "fetch": "eu_trade",
+  "summary": "Eurostat: EU trade with the rest of the world, the last three months (replace the months).",
+  "schedule": "0 28 4 18 * *",
+  "tag": "heavy"
+ },
+ {
+  "job": "load_uk_trade",
+  "pipeline": "uk_trade",
+  "fetch": "uk_trade",
+  "summary": "HMRC: UK trade by product and country, the last three months (replace the months).",
+  "schedule": "0 53 5 14 * *",
+  "tag": "heavy"
+ },
+ {
   "job": "maintain",
   "pipeline": "maintain",
   "summary": "Daily upkeep of the vent-data lake: compaction and vacuum of every table.",

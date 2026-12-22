@@ -80,6 +80,9 @@ CALL delta_optimize('s3://vent-data/lake/us_federal_budget/');
 CALL delta_optimize('s3://vent-data/lake/ecb_fx/');
 CALL delta_optimize('s3://vent-data/lake/us_labor_data/');
 CALL delta_optimize('s3://vent-data/lake/commodity_prices/');
+CALL delta_optimize('s3://vent-data/lake/br_import_tariffs/');
+CALL delta_optimize('s3://vent-data/lake/br_tariff_exceptions/');
+CALL delta_optimize('s3://vent-data/lake/us_import_tariffs/');
 
 CALL delta_vacuum('s3://vent-data/lake/capitals/');
 CALL delta_vacuum('s3://vent-data/lake/bcb_series/');
@@ -157,3 +160,6 @@ CALL delta_vacuum('s3://vent-data/lake/us_federal_budget/');
 CALL delta_vacuum('s3://vent-data/lake/ecb_fx/');
 CALL delta_vacuum('s3://vent-data/lake/us_labor_data/');
 CALL delta_vacuum('s3://vent-data/lake/commodity_prices/');
+CALL delta_vacuum('s3://vent-data/lake/br_import_tariffs/');
+CALL delta_vacuum('s3://vent-data/lake/br_tariff_exceptions/');
+CALL delta_vacuum('s3://vent-data/lake/us_import_tariffs/');

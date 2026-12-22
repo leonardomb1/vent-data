@@ -1,6 +1,6 @@
 /** Brazil's foreign trade (Comex Stat's raw data): the exports and imports of this
  * year and the last, or of the years in TRADE_YEARS (`2003` or `1997-2003`), and
- * the names of products, countries and units; and the same trade by city, by
+ * the names of products, countries, units, customs offices and ways of transport; and the same trade by city, by
  * product group (SH4). The server drops connections that
  * come together, so files come one by one, going on where one broke; each year is
  * then checked against the ministry's own count of lines and dollars.
@@ -77,7 +77,7 @@ async function prepare(): Promise<{ params: Record<string, string>; clean: strin
     }
   };
 
-  for (const [path, to] of [["tabelas/NCM.csv", "products.csv"], ["tabelas/NCM_SH.csv", "groups.csv"], ["tabelas/PAIS.csv", "countries.csv"], ["tabelas/NCM_UNIDADE.csv", "units.csv"]])
+  for (const [path, to] of [["tabelas/NCM.csv", "products.csv"], ["tabelas/NCM_SH.csv", "groups.csv"], ["tabelas/PAIS.csv", "countries.csv"], ["tabelas/NCM_UNIDADE.csv", "units.csv"], ["tabelas/URF.csv", "offices.csv"], ["tabelas/VIA.csv", "ways.csv"]])
     if (!(await get(path, to))) throw new Error(`${base + path} is gone: the ministry's files changed`);
 
   let loaded = years;

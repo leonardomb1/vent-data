@@ -75,3 +75,6 @@ LOAD INTO 's3://vent-data/serve/us_federal_budget.parquet' REPLACE AS SELECT * F
 LOAD INTO 's3://vent-data/serve/ecb_fx.parquet' REPLACE AS SELECT * FROM 's3://vent-data/lake/ecb_fx/' ORDER BY currency, date;
 LOAD INTO 's3://vent-data/serve/us_labor_data.parquet' REPLACE AS SELECT * FROM 's3://vent-data/lake/us_labor_data/' ORDER BY series_id, date;
 LOAD INTO 's3://vent-data/serve/commodity_prices.parquet' REPLACE AS SELECT * FROM 's3://vent-data/lake/commodity_prices/' ORDER BY commodity, month;
+LOAD INTO 's3://vent-data/serve/br_import_tariffs.parquet' REPLACE AS SELECT * FROM 's3://vent-data/lake/br_import_tariffs/' ORDER BY ncm;
+LOAD INTO 's3://vent-data/serve/br_tariff_exceptions.parquet' REPLACE AS SELECT * FROM 's3://vent-data/lake/br_tariff_exceptions/' ORDER BY ncm, list, ex, from_date;
+LOAD INTO 's3://vent-data/serve/us_import_tariffs.parquet' REPLACE AS SELECT * FROM 's3://vent-data/lake/us_import_tariffs/' ORDER BY code;

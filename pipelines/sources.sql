@@ -101,6 +101,14 @@ WITH t AS (
   UNION ALL SELECT 'us_company_accounts', count(*), max(fetched_at), CAST(max(filed_on) AS VARCHAR) FROM 's3://vent-data/serve/us_company_accounts.parquet'
   UNION ALL SELECT 'us_company_facts', (SELECT count(*) FROM 's3://vent-data/serve/us_company_facts.parquet'), max(fetched_at), CAST(max(filed_on) AS VARCHAR) FROM 's3://vent-data/serve/us_company_accounts.parquet'
   UNION ALL SELECT 'commodity_prices', count(*), max(fetched_at), CAST(max(month) AS VARCHAR) FROM 's3://vent-data/serve/commodity_prices.parquet'
+  UNION ALL SELECT 'world_trade', (SELECT count(*) FROM 's3://vent-data/serve/world_trade/'), max(fetched_at), CAST(max(year) AS VARCHAR) FROM 's3://vent-data/serve/world_trade_pairs.parquet'
+  UNION ALL SELECT 'world_trade_products', count(*), max(fetched_at), CAST(max(year) AS VARCHAR) FROM 's3://vent-data/serve/world_trade_products.parquet'
+  UNION ALL SELECT 'br_import_tariffs', count(*), max(fetched_at), CAST(max(CAST(fetched_at AS DATE)) AS VARCHAR) FROM 's3://vent-data/serve/br_import_tariffs.parquet'
+  UNION ALL SELECT 'us_import_tariffs', count(*), max(fetched_at), CAST(max(CAST(fetched_at AS DATE)) AS VARCHAR) FROM 's3://vent-data/serve/us_import_tariffs.parquet'
+  UNION ALL SELECT 'trade_ports', (SELECT count(*) FROM 's3://vent-data/serve/trade_ports/'), max(fetched_at), CAST(max(month) AS VARCHAR) FROM 's3://vent-data/serve/trade_states.parquet'
+  UNION ALL SELECT 'us_trade_ports', (SELECT count(*) FROM 's3://vent-data/serve/us_trade_ports/'), max(fetched_at), (SELECT CAST(max(month) AS VARCHAR) FROM 's3://vent-data/serve/us_trade_ports/' WHERE year >= year(current_date - INTERVAL 120 DAY)) FROM 's3://vent-data/serve/us_trade_port_names.parquet'
+  UNION ALL SELECT 'eu_trade', (SELECT count(*) FROM 's3://vent-data/serve/eu_trade/'), max(fetched_at), CAST(max(month) AS VARCHAR) FROM 's3://vent-data/serve/eu_trade_countries.parquet'
+  UNION ALL SELECT 'uk_trade', (SELECT count(*) FROM 's3://vent-data/serve/uk_trade/'), max(fetched_at), CAST(max(month) AS VARCHAR) FROM 's3://vent-data/serve/uk_trade_countries.parquet'
 ),
 meta AS (
   SELECT * FROM (VALUES
@@ -198,7 +206,15 @@ meta AS (
     ('us_trade_countries', 'us/trade_partners, us/trade_country', 'US Census Bureau', 'public domain', 'monthly'),
     ('us_company_accounts', 'us/companies, us/company, us/top_companies', 'US SEC, EDGAR', 'public domain', 'weekly'),
     ('us_company_facts', '(SQL only)', 'US SEC, EDGAR', 'public domain', 'weekly'),
-    ('commodity_prices', 'commodities/prices, commodities/history', 'World Bank, Pink Sheet', 'CC BY 4.0', 'monthly')
+    ('commodity_prices', 'commodities/prices, commodities/history', 'World Bank, Pink Sheet', 'CC BY 4.0', 'monthly'),
+    ('world_trade', 'trade/world_exporters, trade/opportunities', 'CEPII, BACI', 'Etalab open licence', 'yearly'),
+    ('world_trade_products', 'trade/world_share', 'CEPII, BACI', 'Etalab open licence', 'yearly'),
+    ('br_import_tariffs', 'trade/tariffs', 'MDIC, Gecex', 'open data', 'weekly'),
+    ('us_import_tariffs', 'trade/tariffs', 'US International Trade Commission', 'public domain', 'weekly'),
+    ('trade_ports', 'trade/ports, trade/port_products', 'MDIC, Comex Stat', 'open data', 'monthly'),
+    ('us_trade_ports', 'us/trade_ports', 'US Census Bureau', 'public domain', 'monthly'),
+    ('eu_trade', 'trade/europe', 'Eurostat, Comext', 'reuse with credit', 'monthly'),
+    ('uk_trade', 'trade/europe', 'HM Revenue & Customs', 'OGL v3.0', 'monthly')
   ) AS m(tbl, endpoints, publisher, terms, refresh)
 )
 SELECT t.tbl AS table_name, m.endpoints, t.n AS rows, t.latest AS data_reaches,
