@@ -13,7 +13,7 @@ def un7z(path,out):
             v|=b[p]<<(8*i); p+=1; m>>=1
         return v,p
     def streams(p):
-        pos=0;packs=[];co=None;uns=[]
+        pos=0;packs=[];co=None;uns=[];crc=None
         while True:
             t=b[p]; p+=1
             if t==0: break
@@ -38,9 +38,9 @@ def un7z(path,out):
                 if b[p]==10: p+=2+4
                 assert b[p]==0; p+=1
             elif t==8:
-                while b[p]!=0: p+=1
-                p+=1
-        return pos,packs,co,uns,p
+                if b[p]==10: assert b[p+1]==1,'no checksum'; crc,=struct.unpack('<I',b[p+2:p+6]); p+=6
+                assert b[p]==0,'more than one file'; p+=1
+        return pos,packs,co,uns,p,crc
     def dec(co):
         assert len(co)==1,co; cid,pr=co[0]
         if cid==b'\x21': bits=pr[0]; d=(2|(bits&1))<<(bits//2+11) if bits<40 else 0xffffffff; flt={'id':lzma.FILTER_LZMA2,'dict_size':d}
@@ -49,14 +49,15 @@ def un7z(path,out):
         return lzma.LZMADecompressor(format=lzma.FORMAT_RAW,filters=[flt])
     p=0
     if b[0]==0x17:
-        pos,packs,co,uns,_=streams(1); f.seek(32+pos); b=dec(co).decompress(f.read(packs[0]),uns[0])
+        pos,packs,co,uns,_,_=streams(1); f.seek(32+pos); b=dec(co).decompress(f.read(packs[0]),uns[0])
     assert b[0]==1; p=1
-    if b[p]==4: pos,packs,co,uns,p=streams(p+1)
-    d=dec(co); f.seek(32+pos); left=packs[0]; n=0
+    if b[p]==4: pos,packs,co,uns,p,crc=streams(p+1)
+    d=dec(co); f.seek(32+pos); left=packs[0]; n=0; got=0
     with open(out,'wb') as o:
         while n<uns[-1]:
             c=f.read(min(1<<20,left)) if left and d.needs_input else b''; left-=len(c); x=d.decompress(c,1<<24)
-            o.write(x); n+=len(x); assert x or c or left,'cut short'
+            o.write(x); n+=len(x); got=zlib.crc32(x,got); assert x or c or left,'cut short'
+    assert crc in (None,got),'checksum'
     return co[0][0].hex(),n
 un7z(*sys.argv[1:3])
 `;
