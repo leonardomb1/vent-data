@@ -682,8 +682,6 @@
   "summary": "TCE-SP: tenders and contracts of São Paulo's cities, the years whose files changed, through the relay in Brazil (replace).",
   "schedule": "0 26 20 11 * *",
   "basalt_flags": [
-   "-j",
-   "1",
    "--op-memory",
    "6GiB",
    "--spill-cap",

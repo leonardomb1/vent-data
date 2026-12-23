@@ -16,7 +16,7 @@
 -- many: read medians, not sums. The court puts the files out about once a year, the
 -- last year by August. They are downloaded first (windmill/fetch/sp_tenders.ts).
 -- Data: TCE-SP.
--- Run with -j 1: up to basalt 0.19.5 a median of many groups goes wrong on several lanes.
+-- Needs basalt 0.19.6: before it a median of many groups goes wrong on several lanes.
 
 -- The folder of the downloaded files, listed in its parts.csv, and the years to put
 -- together again, comma-separated.
