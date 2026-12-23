@@ -118,6 +118,14 @@ WITH t AS (
   UNION ALL SELECT 'ipca_items', count(*), max(fetched_at), CAST(max(month) AS VARCHAR) FROM 's3://vent-data/serve/ipca_items.parquet'
   UNION ALL SELECT 'federal_debts', (SELECT count(*) FROM 's3://vent-data/serve/federal_debts.parquet'), max(fetched_at), max(quarter) FROM 's3://vent-data/serve/federal_debtors.parquet'
   UNION ALL SELECT 'federal_debtors', count(*), max(fetched_at), max(quarter) FROM 's3://vent-data/serve/federal_debtors.parquet'
+  UNION ALL SELECT 'conab_freight', count(*), max(fetched_at), CAST(max(month) AS VARCHAR) FROM 's3://vent-data/serve/conab_freight.parquet'
+  UNION ALL SELECT 'conab_stocks', count(*), max(fetched_at), CAST(max(month) AS VARCHAR) FROM 's3://vent-data/serve/conab_stocks.parquet'
+  UNION ALL SELECT 'brazil_grain_trade', count(*), max(fetched_at), CAST(max(month) AS VARCHAR) FROM 's3://vent-data/serve/brazil_grain_trade.parquet'
+  UNION ALL SELECT 'brazil_soy_costs', count(*), max(fetched_at), CAST(max(year) AS VARCHAR) FROM 's3://vent-data/serve/brazil_soy_costs.parquet'
+  UNION ALL SELECT 'us_grain_sales', count(*), max(fetched_at), CAST(max(week_ending) AS VARCHAR) FROM 's3://vent-data/serve/us_grain_sales.parquet'
+  UNION ALL SELECT 'us_grain_cargoes', count(*), max(fetched_at), CAST(max(week_ending) AS VARCHAR) FROM 's3://vent-data/serve/us_grain_cargoes.parquet'
+  UNION ALL SELECT 'us_grain_vessels', count(*), max(fetched_at), CAST(max(week_ending) AS VARCHAR) FROM 's3://vent-data/serve/us_grain_vessels.parquet'
+  UNION ALL SELECT 'us_grain_prices', count(*), max(fetched_at), CAST(max(week_ending) AS VARCHAR) FROM 's3://vent-data/serve/us_grain_prices.parquet'
   UNION ALL SELECT 'world_trade', (SELECT count(*) FROM 's3://vent-data/serve/world_trade/'), max(fetched_at), CAST(max(year) AS VARCHAR) FROM 's3://vent-data/serve/world_trade_pairs.parquet'
   UNION ALL SELECT 'world_trade_products', count(*), max(fetched_at), CAST(max(year) AS VARCHAR) FROM 's3://vent-data/serve/world_trade_products.parquet'
   UNION ALL SELECT 'br_import_tariffs', count(*), max(fetched_at), CAST(max(CAST(fetched_at AS DATE)) AS VARCHAR) FROM 's3://vent-data/serve/br_import_tariffs.parquet'
@@ -262,6 +270,14 @@ meta AS (
     ('ipca_items', 'brazil/ipca_items', 'IBGE, SIDRA', 'open data', 'monthly'),
     ('federal_debts', 'companies/federal_debts', 'PGFN, dívida ativa', 'open data', 'quarterly'),
     ('federal_debtors', 'companies/federal_debts_check, companies/top_federal_debtors', 'PGFN, dívida ativa', 'open data', 'quarterly'),
+    ('conab_freight', 'grains/freight', 'Conab', 'non-profit, credit', 'daily'),
+    ('conab_stocks', '(SQL only)', 'Conab', 'non-profit, credit', 'daily'),
+    ('brazil_grain_trade', 'grains/trade, grains/overview', 'MDIC, Comex Stat', 'open data', 'twice a week'),
+    ('brazil_soy_costs', 'grains/soy_costs', 'USDA, AMS', 'public domain', 'quarterly'),
+    ('us_grain_sales', 'grains/us_sales, grains/overview', 'USDA, FAS', 'public domain', 'weekly'),
+    ('us_grain_cargoes', 'grains/us_buyers', 'USDA, FGIS', 'public domain', 'weekly'),
+    ('us_grain_vessels', '(SQL only)', 'USDA, AMS', 'public domain', 'weekly'),
+    ('us_grain_prices', 'grains/us_prices', 'USDA, AMS', 'public domain', 'weekly'),
     ('world_trade', 'trade/world_exporters, trade/opportunities', 'CEPII, BACI', 'Etalab open licence', 'yearly'),
     ('world_trade_products', 'trade/world_share', 'CEPII, BACI', 'Etalab open licence', 'yearly'),
     ('br_import_tariffs', 'trade/tariffs', 'MDIC, Gecex', 'open data', 'weekly'),

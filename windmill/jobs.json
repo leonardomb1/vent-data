@@ -385,6 +385,12 @@
   "schedule": "0 11 13 * * *"
  },
  {
+  "job": "load_grains",
+  "pipeline": "grains",
+  "summary": "USDA and MDIC: US grain sales, cargoes and prices, Brazil's grain trade and soy costs (replace).",
+  "schedule": "0 24 19 * * 1,4"
+ },
+ {
   "job": "load_usda_psd",
   "pipeline": "usda_psd",
   "fetch": "usda_psd",

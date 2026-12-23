@@ -8,6 +8,9 @@
 --   conab_crop_surveys    the same as each monthly survey forecast it, since
 --                         2017/18
 --   conab_sugarcane       cane, sugar and ethanol by state since 2005/06
+--   conab_freight         what a truck costs from one city to another, by month since
+--                         2014, in R$ a tonne
+--   conab_stocks          the grain the government itself holds, by city and month
 --   conab_supply          Brazil's opening stock, output, trade, use and closing
 --                         stock of the main crops
 -- Conab's price files only hold about the last year, so weeks and months are
@@ -115,3 +118,20 @@ SELECT trim(c.produto) AS product, trim(c.dsc_safra) AS crop_year,
 FROM (SELECT * FROM 'https://portaldeinformacoes.conab.gov.br/downloads/arquivos/OfertaDemanda.txt' WITH (format = 'csv', delimiter = ';', encoding = 'latin1', all_varchar = true)) c;
 LOAD INTO 's3://vent-data/serve/conab_supply.parquet' REPLACE AS
 SELECT * FROM 's3://vent-data/lake/conab_supply/' ORDER BY product, crop_year;
+
+LOAD INTO 's3://vent-data/serve/conab_freight.parquet' REPLACE AS
+SELECT make_date(CAST(trim(f.ano) AS INT), CAST(trim(f.mes) AS INT), 1) AS month, CAST(trim(f.cod_ibge_origem) AS INT) AS from_id, o.municipality AS from_city, trim(f.uf_origem) AS from_uf,
+       CAST(trim(f.cod_ibge_destino) AS INT) AS to_id, d.municipality AS to_city, trim(f.uf_destino) AS to_uf, CAST(replace(trim(f.distancia_km), ',', '.') AS DOUBLE) AS km,
+       CAST(replace(trim(f.valor_frete_tonelada), ',', '.') AS DOUBLE) AS brl_tonne, CAST(replace(trim(f.valor_tonelada_km), ',', '.') AS DOUBLE) AS brl_tonne_km, CASE trim(f.dsc_fonte) WHEN 'CONTRATO' THEN 'contract' WHEN 'PESQUISA' THEN 'survey' ELSE trim(f.dsc_fonte) END AS basis, now() AS fetched_at
+FROM (SELECT * FROM 'https://portaldeinformacoes.conab.gov.br/downloads/arquivos/Frete.txt' WITH (format = 'csv', delimiter = ';', encoding = 'latin1', all_varchar = true)) f
+LEFT JOIN 's3://vent-data/serve/municipalities.parquet' o ON o.municipality_id = CAST(trim(f.cod_ibge_origem) AS INT)
+LEFT JOIN 's3://vent-data/serve/municipalities.parquet' d ON d.municipality_id = CAST(trim(f.cod_ibge_destino) AS INT)
+ORDER BY from_id, to_id, month;
+
+LOAD INTO 's3://vent-data/serve/conab_stocks.parquet' REPLACE AS
+SELECT make_date(CAST(trim(e.num_ano) AS INT), CAST(trim(e.num_mes) AS INT), 1) AS month, trim(e.produto) AS product, CAST(trim(e.cod_ibge) AS INT) AS municipality_id, m.municipality, trim(e.uf) AS uf,
+       CASE WHEN trim(e.conta_operacional) LIKE 'ESTRAT%' THEN 'strategic' WHEN trim(e.conta_operacional) LIKE 'PGPM%' THEN 'bought at the minimum price' WHEN trim(e.conta_operacional) LIKE 'OP%' THEN 'bought by option contracts'
+            WHEN trim(e.conta_operacional) LIKE 'PAA%' THEN 'bought from family farms' ELSE trim(e.conta_operacional) END AS account, CAST(replace(trim(e.qtd_estoque_kg), ',', '.') AS DOUBLE) / 1000 AS tonnes, now() AS fetched_at
+FROM (SELECT * FROM 'https://portaldeinformacoes.conab.gov.br/downloads/arquivos/Estoques.txt' WITH (format = 'csv', delimiter = ';', encoding = 'latin1', all_varchar = true)) e
+LEFT JOIN 's3://vent-data/serve/municipalities.parquet' m ON m.municipality_id = CAST(trim(e.cod_ibge) AS INT)
+ORDER BY product, month, municipality_id;
