@@ -138,6 +138,15 @@ WITH t AS (
   UNION ALL SELECT 'city_service_tax', count(*), max(fetched_at), '2025-09-10' FROM 's3://vent-data/serve/city_service_tax.parquet'
   UNION ALL SELECT 'city_fees', count(*), max(fetched_at), CAST(max(year) AS VARCHAR) FROM 's3://vent-data/serve/city_fees.parquet'
   UNION ALL SELECT 'city_tax_breaks', count(*), max(fetched_at), '2024-03-21' FROM 's3://vent-data/serve/city_tax_breaks.parquet'
+  UNION ALL SELECT 'space_launches', count(*), max(fetched_at), CAST(max(launched_on) AS VARCHAR) FROM 's3://vent-data/serve/space_launches.parquet'
+  UNION ALL SELECT 'space_objects', count(*), max(fetched_at), CAST(max(launched_on) AS VARCHAR) FROM 's3://vent-data/serve/space_objects.parquet'
+  UNION ALL SELECT 'space_weather_kp', count(*), max(fetched_at), CAST(max(CASE WHEN status = 'observed' THEN starts_at END) AS VARCHAR) FROM 's3://vent-data/serve/space_weather_kp.parquet'
+  UNION ALL SELECT 'solar_flares', count(*), max(fetched_at), CAST(max(peaked_at) AS VARCHAR) FROM 's3://vent-data/serve/solar_flares.parquet'
+  UNION ALL SELECT 'kp_index', count(*), max(fetched_at), CAST(max(starts_at) AS VARCHAR) FROM 's3://vent-data/serve/kp_index.parquet'
+  UNION ALL SELECT 'eclipses', count(*), max(fetched_at), CAST(max(greatest_at) AS VARCHAR) FROM 's3://vent-data/serve/eclipses.parquet'
+  UNION ALL SELECT 'gravitational_waves', count(*), max(fetched_at), CAST(max(heard_at) AS VARCHAR) FROM 's3://vent-data/serve/gravitational_waves.parquet'
+  UNION ALL SELECT 'deep_sky', count(*), max(fetched_at), CAST(max(CAST(fetched_at AS DATE)) AS VARCHAR) FROM 's3://vent-data/serve/deep_sky.parquet'
+  UNION ALL SELECT 'stars', count(*), max(fetched_at), CAST(max(CAST(fetched_at AS DATE)) AS VARCHAR) FROM 's3://vent-data/serve/stars.parquet'
 ),
 meta AS (
   SELECT * FROM (VALUES
@@ -272,7 +281,16 @@ meta AS (
     ('city_zone_rules', 'cities/[municipality_id]/zone', 'City of Indaiatuba', 'public law', 'by hand'),
     ('city_service_tax', 'cities/[municipality_id]/business_costs', 'City of Indaiatuba', 'public law', 'by hand'),
     ('city_fees', 'cities/[municipality_id]/business_costs', 'City of Indaiatuba', 'public law', 'by hand'),
-    ('city_tax_breaks', 'cities/[municipality_id]/tax_breaks', 'City of Indaiatuba', 'public law', 'by hand')
+    ('city_tax_breaks', 'cities/[municipality_id]/tax_breaks', 'City of Indaiatuba', 'public law', 'by hand'),
+    ('space_launches', 'space/launches, space/launch_race', 'GCAT, J. McDowell', 'CC BY 4.0', 'weekly'),
+    ('space_objects', 'space/satellites, space/in_orbit', 'GCAT, J. McDowell', 'CC BY 4.0', 'weekly'),
+    ('space_weather_kp', 'space/weather', 'NOAA SWPC', 'public domain', 'hourly'),
+    ('solar_flares', 'space/flares', 'NOAA SWPC', 'public domain', 'hourly'),
+    ('kp_index', 'space/magnetic_storms', 'GFZ', 'CC BY 4.0', 'daily'),
+    ('eclipses', 'sky/eclipses', 'NASA GSFC, F. Espenak', 'free with credit', 'monthly'),
+    ('gravitational_waves', 'sky/gravitational_waves', 'GWOSC', 'CC BY 4.0', 'monthly'),
+    ('deep_sky', 'sky/deep_sky, sky/above', 'OpenNGC', 'CC BY-SA 4.0', 'monthly'),
+    ('stars', 'sky/stars, sky/above', 'HYG database', 'CC BY-SA 4.0', 'by hand')
   ) AS m(tbl, endpoints, publisher, terms, refresh)
 )
 SELECT t.tbl AS table_name, m.endpoints, t.n AS rows, t.latest AS data_reaches,

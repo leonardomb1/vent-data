@@ -79,3 +79,5 @@ LOAD INTO 's3://vent-data/serve/br_import_tariffs.parquet' REPLACE AS SELECT * F
 LOAD INTO 's3://vent-data/serve/br_tariff_exceptions.parquet' REPLACE AS SELECT * FROM 's3://vent-data/lake/br_tariff_exceptions/' ORDER BY ncm, list, ex, from_date;
 LOAD INTO 's3://vent-data/serve/us_import_tariffs.parquet' REPLACE AS SELECT * FROM 's3://vent-data/lake/us_import_tariffs/' ORDER BY code;
 LOAD INTO 's3://vent-data/serve/ipca_items.parquet' REPLACE AS SELECT * FROM 's3://vent-data/lake/ipca_items/' ORDER BY month, area_id, item_code;
+LOAD INTO 's3://vent-data/serve/solar_flares.parquet' REPLACE AS SELECT * FROM 's3://vent-data/lake/solar_flares/' ORDER BY began_at;
+LOAD INTO 's3://vent-data/serve/space_weather_alerts.parquet' REPLACE AS SELECT * FROM 's3://vent-data/lake/space_weather_alerts/' ORDER BY issued_at;

@@ -704,6 +704,34 @@
   "tag": "heavy"
  },
  {
+  "job": "load_space_objects",
+  "pipeline": "space_objects",
+  "fetch": "space_objects",
+  "summary": "GCAT: rocket launches, satellites and debris (replace).",
+  "schedule": "0 23 10 * * 3"
+ },
+ {
+  "job": "load_space_weather",
+  "pipeline": "space_weather",
+  "fetch": "space_weather",
+  "summary": "NOAA SWPC: Kp forecast, storm scales, solar flares and alerts (replace; merge).",
+  "schedule": "0 22 * * * *"
+ },
+ {
+  "job": "load_kp_index",
+  "pipeline": "kp_index",
+  "fetch": "kp_index",
+  "summary": "GFZ: the Kp index since 1932 (replace).",
+  "schedule": "0 9 13 * * *"
+ },
+ {
+  "job": "load_sky",
+  "pipeline": "sky",
+  "fetch": "sky",
+  "summary": "Eclipses, gravitational waves and deep-sky objects (replace).",
+  "schedule": "0 37 11 5 * *"
+ },
+ {
   "job": "maintain",
   "pipeline": "maintain",
   "summary": "Daily upkeep of the vent-data lake: compaction and vacuum of every table.",
