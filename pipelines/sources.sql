@@ -169,7 +169,7 @@ meta AS (
     ('weather_hourly', 'weather/forecast', 'Open-Meteo', 'CC BY 4.0', 'hourly'),
     ('weather_daily', 'weather/history, energy/heat*', 'Open-Meteo (ERA5)', 'CC BY 4.0', 'daily'),
     ('air_hourly', 'air/now', 'Open-Meteo (CAMS)', 'CC BY 4.0', 'hourly'),
-    ('holidays', 'calendar/holidays', 'BrasilAPI', 'open data', 'monthly'),
+    ('holidays', 'calendar/holidays', 'Federal law, worked out by vent', 'public law', 'by hand'),
     ('municipalities', 'property/cities', 'IBGE, localidades', 'open data', 'monthly'),
     ('estban_real_estate', 'property/cities, property/credit', 'Banco Central do Brasil, ESTBAN', 'open data', 'monthly'),
     ('mcmv_financing', 'property/cities', 'Ministério das Cidades, Minha Casa Minha Vida', 'open data', 'monthly'),

@@ -3,13 +3,13 @@ bcb_sgs,finance_br,Banco Central SGS time series (Selic; IPCA; FX; credit),Banco
 bcb_series,finance_br,Catalogue of the SGS series kept,Banco Central do Brasil,https://api.bcb.gov.br,Brazilian federal open data (attribution),attribution,on change,live,
 focus,finance_br,Focus market expectations,Banco Central do Brasil,https://olinda.bcb.gov.br,Brazilian federal open data (attribution),attribution,daily,live,
 tesouro,finance_br,Tesouro Direto prices and rates,Tesouro Nacional,https://www.tesourotransparente.gov.br,Brazilian federal open data (attribution),attribution,daily,live,
-ons_load,energy_br,ONS electricity load,ONS,https://ons-aws-prod-opendata.s3.amazonaws.com,ONS open data (attribution),check,daily,live,confirm ONS terms for resale
-ons_reservoirs,energy_br,ONS reservoir levels,ONS,https://ons-aws-prod-opendata.s3.amazonaws.com,ONS open data (attribution),check,daily,live,confirm ONS terms for resale
-ons_balance,energy_br,ONS energy balance,ONS,https://ons-aws-prod-opendata.s3.amazonaws.com,ONS open data (attribution),check,daily,live,confirm ONS terms for resale
+ons_load,energy_br,ONS electricity load,ONS,https://ons-aws-prod-opendata.s3.amazonaws.com,CC BY 4.0,attribution,daily,live,licence as in dados.ons.org.br's catalogue (cc-by); read 2026-12-23
+ons_reservoirs,energy_br,ONS reservoir levels,ONS,https://ons-aws-prod-opendata.s3.amazonaws.com,CC BY 4.0,attribution,daily,live,licence as in dados.ons.org.br's catalogue (cc-by); read 2026-12-23
+ons_balance,energy_br,ONS energy balance,ONS,https://ons-aws-prod-opendata.s3.amazonaws.com,CC BY 4.0,attribution,daily,live,licence as in dados.ons.org.br's catalogue (cc-by); read 2026-12-23
 fires,environment,Active fire detections (Brazil),INPE,https://dataserver-coids.inpe.br,Brazilian federal open data (attribution),attribution,2x daily,live,
 quakes,environment,Earthquakes worldwide,USGS,https://earthquake.usgs.gov,US public domain,yes,5 min,live,
-holidays,reference,Brazilian national holidays,BrasilAPI (unofficial proxy),https://brasilapi.com.br,unclear (proxy),check,monthly,live,replace with an official source
-capitals,reference,Brazilian state capitals,BrasilAPI (unofficial proxy),https://brasilapi.com.br,unclear (proxy),check,static,live,replace with IBGE localidades
+holidays,reference,Brazil's national holidays and the federal government's optional days off (ponto facultativo) by day; 2003 to 2060,Worked out from federal law,https://www.planalto.gov.br/ccivil_03/leis/l0662.htm,Brazilian public law (no copyright),yes,by hand,live,checked against the federal orders for 2025 and 2026
+capitals,reference,Brazilian state capitals,Own list; codes from IBGE,https://servicodados.ibge.gov.br/api/docs/localidades,own work,yes,by hand,live,coordinates checked against IBGE's localities of 2022
 weather_now,environment,Current weather in the capitals,Open-Meteo free API,https://api.open-meteo.com,free tier non-commercial (data CC BY 4.0),no,hourly,live,paid Open-Meteo plan or INMET/ERA5 direct before selling
 weather_hourly,environment,Hourly weather history (ERA5),Open-Meteo free API,https://archive-api.open-meteo.com,free tier non-commercial (data CC BY 4.0),no,hourly,live,paid Open-Meteo plan or Copernicus CDS direct before selling
 weather_daily,environment,Daily weather history (ERA5),Open-Meteo free API,https://archive-api.open-meteo.com,free tier non-commercial (data CC BY 4.0),no,daily,live,paid Open-Meteo plan or Copernicus CDS direct before selling

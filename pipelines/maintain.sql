@@ -4,7 +4,6 @@
 -- A merge that lands at the same moment makes one of the two commits fail; the
 -- job's retry runs it again.
 
-CALL delta_optimize('s3://vent-data/lake/capitals/');
 CALL delta_optimize('s3://vent-data/lake/bcb_series/');
 CALL delta_optimize('s3://vent-data/lake/bcb_sgs/');
 CALL delta_optimize('s3://vent-data/lake/focus/');
@@ -28,7 +27,6 @@ CALL delta_optimize('s3://vent-data/lake/weather_hourly/');
 CALL delta_optimize('s3://vent-data/lake/weather_daily/');
 CALL delta_optimize('s3://vent-data/lake/air_hourly/');
 CALL delta_optimize('s3://vent-data/lake/crypto/');
-CALL delta_optimize('s3://vent-data/lake/holidays/');
 CALL delta_optimize('s3://vent-data/lake/municipalities/');
 CALL delta_optimize('s3://vent-data/lake/estban_real_estate/');
 CALL delta_optimize('s3://vent-data/lake/mcmv_financing/');
@@ -81,7 +79,6 @@ CALL delta_optimize('s3://vent-data/lake/ipca_items/');
 CALL delta_optimize('s3://vent-data/lake/solar_flares/');
 CALL delta_optimize('s3://vent-data/lake/space_weather_alerts/');
 
-CALL delta_vacuum('s3://vent-data/lake/capitals/');
 CALL delta_vacuum('s3://vent-data/lake/bcb_series/');
 CALL delta_vacuum('s3://vent-data/lake/bcb_sgs/');
 CALL delta_vacuum('s3://vent-data/lake/focus/');
@@ -105,7 +102,6 @@ CALL delta_vacuum('s3://vent-data/lake/weather_hourly/');
 CALL delta_vacuum('s3://vent-data/lake/weather_daily/');
 CALL delta_vacuum('s3://vent-data/lake/air_hourly/');
 CALL delta_vacuum('s3://vent-data/lake/crypto/');
-CALL delta_vacuum('s3://vent-data/lake/holidays/');
 CALL delta_vacuum('s3://vent-data/lake/municipalities/');
 CALL delta_vacuum('s3://vent-data/lake/estban_real_estate/');
 CALL delta_vacuum('s3://vent-data/lake/mcmv_financing/');

@@ -147,18 +147,6 @@
   ]
  },
  {
-  "job": "load_holidays",
-  "pipeline": "holidays",
-  "summary": "Brazil national holidays this year and next (merge).",
-  "schedule": "0 0 5 1 * *"
- },
- {
-  "job": "load_capitals",
-  "pipeline": "capitals",
-  "summary": "The 27 state capitals the weather loads fetch.",
-  "schedule": null
- },
- {
   "job": "load_weather",
   "pipeline": "weather",
   "summary": "Open-Meteo weather now and hourly for the 27 capitals.",
