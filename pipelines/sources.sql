@@ -128,6 +128,9 @@ WITH t AS (
   UNION ALL SELECT 'sp_city_spending', (SELECT count(*) FROM 's3://vent-data/serve/sp_city_spending/'), max(fetched_at), CAST(max(last_paid_on) AS VARCHAR) FROM 's3://vent-data/serve/sp_city_suppliers.parquet' WHERE last_paid_on <= current_date
   UNION ALL SELECT 'sp_city_suppliers', count(*), max(fetched_at), CAST(max(year) AS VARCHAR) FROM 's3://vent-data/serve/sp_city_suppliers.parquet'
   UNION ALL SELECT 'sp_city_income', count(*), max(fetched_at), CAST(max(month) AS VARCHAR) FROM 's3://vent-data/serve/sp_city_income/'
+  UNION ALL SELECT 'sp_tender_offers', (SELECT count(*) FROM 's3://vent-data/serve/sp_tender_offers/'), max(fetched_at), CAST(max(year) AS VARCHAR) FROM 's3://vent-data/serve/sp_bidders.parquet'
+  UNION ALL SELECT 'sp_contracts', count(*), max(fetched_at), CAST(max(year) AS VARCHAR) FROM 's3://vent-data/serve/sp_contracts/'
+  UNION ALL SELECT 'sp_bidders', count(*), max(fetched_at), CAST(max(year) AS VARCHAR) FROM 's3://vent-data/serve/sp_bidders.parquet'
 ),
 meta AS (
   SELECT * FROM (VALUES
@@ -252,7 +255,10 @@ meta AS (
     ('open_tenders', 'contracts/open_tenders', 'PNCP', 'open data', '8 hours'),
     ('sp_city_spending', 'cities/[municipality_id]/purchases', 'TCE-SP', 'open data', 'weekly'),
     ('sp_city_suppliers', 'cities/[municipality_id]/suppliers, contracts/sp_city_sales', 'TCE-SP', 'open data', 'weekly'),
-    ('sp_city_income', 'cities/[municipality_id]/income', 'TCE-SP', 'open data', 'weekly')
+    ('sp_city_income', 'cities/[municipality_id]/income', 'TCE-SP', 'open data', 'weekly'),
+    ('sp_tender_offers', 'contracts/sp_prices', 'TCE-SP', 'open data', 'yearly'),
+    ('sp_contracts', 'cities/[municipality_id]/contracts', 'TCE-SP', 'open data', 'yearly'),
+    ('sp_bidders', 'contracts/sp_bidder', 'TCE-SP', 'open data', 'yearly')
   ) AS m(tbl, endpoints, publisher, terms, refresh)
 )
 SELECT t.tbl AS table_name, m.endpoints, t.n AS rows, t.latest AS data_reaches,
