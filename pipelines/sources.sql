@@ -116,6 +116,8 @@ WITH t AS (
   UNION ALL SELECT 'farm_city', count(*), max(fetched_at), CAST(max(year) AS VARCHAR) FROM 's3://vent-data/serve/farm_city/'
   UNION ALL SELECT 'ibge_indicators', count(*), max(fetched_at), CAST(max(date) AS VARCHAR) FROM 's3://vent-data/serve/ibge_indicators.parquet'
   UNION ALL SELECT 'ipca_items', count(*), max(fetched_at), CAST(max(month) AS VARCHAR) FROM 's3://vent-data/serve/ipca_items.parquet'
+  UNION ALL SELECT 'federal_debts', (SELECT count(*) FROM 's3://vent-data/serve/federal_debts.parquet'), max(fetched_at), max(quarter) FROM 's3://vent-data/serve/federal_debtors.parquet'
+  UNION ALL SELECT 'federal_debtors', count(*), max(fetched_at), max(quarter) FROM 's3://vent-data/serve/federal_debtors.parquet'
   UNION ALL SELECT 'world_trade', (SELECT count(*) FROM 's3://vent-data/serve/world_trade/'), max(fetched_at), CAST(max(year) AS VARCHAR) FROM 's3://vent-data/serve/world_trade_pairs.parquet'
   UNION ALL SELECT 'world_trade_products', count(*), max(fetched_at), CAST(max(year) AS VARCHAR) FROM 's3://vent-data/serve/world_trade_products.parquet'
   UNION ALL SELECT 'br_import_tariffs', count(*), max(fetched_at), CAST(max(CAST(fetched_at AS DATE)) AS VARCHAR) FROM 's3://vent-data/serve/br_import_tariffs.parquet'
@@ -244,6 +246,8 @@ meta AS (
     ('farm_city', 'farm/city, farm/top_cities', 'IBGE, PAM and PPM', 'open data', 'yearly'),
     ('ibge_indicators', 'brazil/indicators', 'IBGE, SIDRA', 'open data', 'monthly'),
     ('ipca_items', 'brazil/ipca_items', 'IBGE, SIDRA', 'open data', 'monthly'),
+    ('federal_debts', 'companies/federal_debts', 'PGFN, dívida ativa', 'open data', 'quarterly'),
+    ('federal_debtors', 'companies/federal_debts_check, companies/top_federal_debtors', 'PGFN, dívida ativa', 'open data', 'quarterly'),
     ('world_trade', 'trade/world_exporters, trade/opportunities', 'CEPII, BACI', 'Etalab open licence', 'yearly'),
     ('world_trade_products', 'trade/world_share', 'CEPII, BACI', 'Etalab open licence', 'yearly'),
     ('br_import_tariffs', 'trade/tariffs', 'MDIC, Gecex', 'open data', 'weekly'),

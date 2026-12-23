@@ -284,6 +284,20 @@
   "schedule": "0 17 15 * * *"
  },
  {
+  "job": "load_federal_debts",
+  "pipeline": "federal_debts",
+  "fetch": "federal_debts",
+  "summary": "PGFN: what companies owe the federal government and the FGTS, the newest quarter.",
+  "schedule": "0 38 1 26 * *",
+  "tag": "heavy",
+  "basalt_flags": [
+   "--op-memory",
+   "4GiB",
+   "--spill-cap",
+   "20GiB"
+  ]
+ },
+ {
   "job": "load_public_contracts",
   "pipeline": "public_contracts",
   "fetch": "public_contracts",
