@@ -23,10 +23,6 @@ WITH t AS (
   UNION ALL SELECT 'ons_balance', count(*), max(fetched_at), CAST(max(time) AS VARCHAR) FROM 's3://vent-data/serve/ons_balance.parquet'
   UNION ALL SELECT 'fires', count(*), max(fetched_at), CAST(max(time) AS VARCHAR) FROM 's3://vent-data/serve/fires.parquet'
   UNION ALL SELECT 'quakes', count(*), max(fetched_at), CAST(max(time) AS VARCHAR) FROM 's3://vent-data/serve/quakes.parquet'
-  UNION ALL SELECT 'weather_now', count(*), max(fetched_at), CAST(max(time) AS VARCHAR) FROM 's3://vent-data/serve/weather_now.parquet'
-  UNION ALL SELECT 'weather_hourly', count(*), max(fetched_at), CAST(max(time) AS VARCHAR) FROM 's3://vent-data/serve/weather_hourly.parquet'
-  UNION ALL SELECT 'weather_daily', count(*), max(fetched_at), CAST(max(date) AS VARCHAR) FROM 's3://vent-data/serve/weather_daily.parquet'
-  UNION ALL SELECT 'air_hourly', count(*), max(fetched_at), CAST(max(time) AS VARCHAR) FROM 's3://vent-data/serve/air_hourly.parquet'
   UNION ALL SELECT 'holidays', count(*), max(fetched_at), CAST(max(date) AS VARCHAR) FROM 's3://vent-data/serve/holidays.parquet'
   UNION ALL SELECT 'municipalities', count(*), max(fetched_at), CAST(max(fetched_at) AS VARCHAR) FROM 's3://vent-data/serve/municipalities.parquet'
   UNION ALL SELECT 'estban_real_estate', count(*), max(fetched_at), CAST(max(month) AS VARCHAR) FROM 's3://vent-data/serve/estban_real_estate.parquet'
@@ -165,10 +161,6 @@ meta AS (
     ('ons_balance', 'energy/mix', 'ONS, Operador Nacional do Sistema Elétrico', 'CC BY 4.0', 'twice a day'),
     ('fires', 'fires/*', 'INPE, Programa Queimadas', 'open data', 'twice a day'),
     ('quakes', 'quakes/*', 'U.S. Geological Survey', 'public domain', 'every 5 minutes'),
-    ('weather_now', 'weather/now', 'Open-Meteo', 'CC BY 4.0', 'hourly'),
-    ('weather_hourly', 'weather/forecast', 'Open-Meteo', 'CC BY 4.0', 'hourly'),
-    ('weather_daily', 'weather/history, energy/heat*', 'Open-Meteo (ERA5)', 'CC BY 4.0', 'daily'),
-    ('air_hourly', 'air/now', 'Open-Meteo (CAMS)', 'CC BY 4.0', 'hourly'),
     ('holidays', 'calendar/holidays', 'Federal law, worked out by vent', 'public law', 'by hand'),
     ('municipalities', 'property/cities', 'IBGE, localidades', 'open data', 'monthly'),
     ('estban_real_estate', 'property/cities, property/credit', 'Banco Central do Brasil, ESTBAN', 'open data', 'monthly'),

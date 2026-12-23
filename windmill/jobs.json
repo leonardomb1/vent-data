@@ -147,36 +147,6 @@
   ]
  },
  {
-  "job": "load_weather",
-  "pipeline": "weather",
-  "summary": "Open-Meteo weather now and hourly for the 27 capitals.",
-  "schedule": "0 7 * * * *"
- },
- {
-  "job": "load_weather_daily",
-  "pipeline": "weather_daily",
-  "summary": "Open-Meteo daily weather history (ERA5) for the 27 capitals (merge).",
-  "schedule": "0 20 5 * * *",
-  "params": [
-   {
-    "name": "start",
-    "type": "string",
-    "default": ""
-   },
-   {
-    "name": "end",
-    "type": "string",
-    "default": ""
-   }
-  ]
- },
- {
-  "job": "load_air",
-  "pipeline": "air",
-  "summary": "Open-Meteo air quality hourly for the 27 capitals (merge).",
-  "schedule": "0 12 * * * *"
- },
- {
   "job": "load_municipalities",
   "pipeline": "municipalities",
   "summary": "IBGE's municipalities with their states and regions (replace).",

@@ -1,5 +1,4 @@
--- The 27 state capitals, which the weather and air-quality loads fetch, in the order
--- (`pos`) their multi-location requests list the coordinates: do not reorder them.
+-- The 27 state capitals of Brazil. `pos` is a number of our own.
 -- `municipality_id` is IBGE's code; `lat` and `lon` are the city's middle, within 8 km of
 -- the seat IBGE's list of localities (2022) gives, but for Porto Velho, whose seat that
 -- list has 98 km too far south. Loaded by hand.

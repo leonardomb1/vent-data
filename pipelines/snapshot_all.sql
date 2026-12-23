@@ -19,10 +19,6 @@ LOAD INTO 's3://vent-data/serve/ons_reservoirs.parquet' REPLACE AS SELECT * FROM
 LOAD INTO 's3://vent-data/serve/ons_balance.parquet' REPLACE AS SELECT * FROM 's3://vent-data/lake/ons_balance/';
 LOAD INTO 's3://vent-data/serve/fires.parquet' REPLACE AS SELECT * FROM 's3://vent-data/lake/fires/';
 LOAD INTO 's3://vent-data/serve/quakes.parquet' REPLACE AS SELECT * FROM 's3://vent-data/lake/quakes/';
-LOAD INTO 's3://vent-data/serve/weather_now.parquet' REPLACE AS SELECT * FROM 's3://vent-data/lake/weather_now/';
-LOAD INTO 's3://vent-data/serve/weather_hourly.parquet' REPLACE AS SELECT * FROM 's3://vent-data/lake/weather_hourly/';
-LOAD INTO 's3://vent-data/serve/weather_daily.parquet' REPLACE AS SELECT * FROM 's3://vent-data/lake/weather_daily/';
-LOAD INTO 's3://vent-data/serve/air_hourly.parquet' REPLACE AS SELECT * FROM 's3://vent-data/lake/air_hourly/';
 LOAD INTO 's3://vent-data/serve/crypto.parquet' REPLACE AS SELECT * FROM 's3://vent-data/lake/crypto/';
 LOAD INTO 's3://vent-data/serve/municipalities.parquet' REPLACE AS SELECT * FROM 's3://vent-data/lake/municipalities/' ORDER BY municipality_id;
 LOAD INTO 's3://vent-data/serve/estban_real_estate.parquet' REPLACE AS SELECT * FROM 's3://vent-data/lake/estban_real_estate/' ORDER BY municipality_id, month;
