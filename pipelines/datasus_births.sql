@@ -3,7 +3,8 @@
 --   births_city   by year and the city the mother lives in
 --   births_state  by month and state
 -- Each count beside `births` is of those births the record says it of; where many
--- records leave a field blank, in the first years most of all, it falls short. The
+-- records leave a field blank, in the first years most of all, it falls short. São
+-- Paulo's births of 1996 have no month, only the year. The
 -- latest year or two are preliminary and still grow. The years' files are downloaded
 -- and unpacked first (windmill/fetch/datasus_births.ts). Brazilian federal open data.
 
