@@ -67,12 +67,6 @@ WITH t AS (
   UNION ALL SELECT 'usgs_minerals', count(*), max(fetched_at), CAST(max(edition) AS VARCHAR) FROM 's3://vent-data/serve/usgs_minerals.parquet'
   UNION ALL SELECT 'usda_psd', count(*), max(fetched_at), CAST(max(updated) AS VARCHAR) FROM 's3://vent-data/serve/usda_psd.parquet'
   UNION ALL SELECT 'cftc_positions', count(*), max(fetched_at), CAST(max(date) AS VARCHAR) FROM 's3://vent-data/serve/cftc_positions.parquet'
-  UNION ALL SELECT 'conab_prices_weekly', count(*), max(fetched_at), CAST(max(week_start) AS VARCHAR) FROM 's3://vent-data/serve/conab_prices_weekly.parquet'
-  UNION ALL SELECT 'conab_prices_monthly', count(*), max(fetched_at), CAST(max(month) AS VARCHAR) FROM 's3://vent-data/serve/conab_prices_monthly.parquet'
-  UNION ALL SELECT 'conab_crops', count(*), max(fetched_at), CAST(max(crop_year) AS VARCHAR) FROM 's3://vent-data/serve/conab_crops.parquet'
-  UNION ALL SELECT 'conab_crop_surveys', count(*), max(fetched_at), CAST(max(crop_year) AS VARCHAR) FROM 's3://vent-data/serve/conab_crop_surveys.parquet'
-  UNION ALL SELECT 'conab_sugarcane', count(*), max(fetched_at), CAST(max(crop_year) AS VARCHAR) FROM 's3://vent-data/serve/conab_sugarcane.parquet'
-  UNION ALL SELECT 'conab_supply', count(*), max(fetched_at), CAST(max(crop_year) AS VARCHAR) FROM 's3://vent-data/serve/conab_supply.parquet'
   UNION ALL SELECT 'trade_monthly', (SELECT count(*) FROM 's3://vent-data/serve/trade_monthly/'), max(fetched_at), CAST(max(month) AS VARCHAR) FROM 's3://vent-data/serve/trade_products.parquet'
   UNION ALL SELECT 'trade_products', count(*), max(fetched_at), CAST(max(month) AS VARCHAR) FROM 's3://vent-data/serve/trade_products.parquet'
   UNION ALL SELECT 'trade_states', count(*), max(fetched_at), CAST(max(month) AS VARCHAR) FROM 's3://vent-data/serve/trade_states.parquet'
@@ -90,8 +84,6 @@ WITH t AS (
   UNION ALL SELECT 'us_recalls', count(*), max(fetched_at), CAST(max(reported_on) AS VARCHAR) FROM 's3://vent-data/serve/us_recalls.parquet'
   UNION ALL SELECT 'wdi_data', count(*), max(fetched_at), CAST(max(year) AS VARCHAR) FROM 's3://vent-data/serve/wdi_data.parquet'
   UNION ALL SELECT 'ecb_fx', count(*), max(fetched_at), CAST(max(date) AS VARCHAR) FROM 's3://vent-data/serve/ecb_fx.parquet'
-  UNION ALL SELECT 'fao_production', count(*), max(fetched_at), CAST(max(year) AS VARCHAR) FROM 's3://vent-data/serve/fao_production.parquet'
-  UNION ALL SELECT 'fao_prices', count(*), max(fetched_at), CAST(max(year) AS VARCHAR) FROM 's3://vent-data/serve/fao_prices.parquet'
   UNION ALL SELECT 'weather_station_days', (SELECT count(*) FROM 's3://vent-data/serve/weather_station_days/'), max(fetched_at), (SELECT CAST(max(date) AS VARCHAR) FROM 's3://vent-data/serve/weather_station_days/' WHERE year >= year(current_date - INTERVAL 30 DAY)) FROM 's3://vent-data/serve/weather_stations.parquet'
   UNION ALL SELECT 'climate_days', (SELECT count(*) FROM 's3://vent-data/serve/climate_days/'), max(fetched_at), (SELECT CAST(max(date) AS VARCHAR) FROM 's3://vent-data/serve/climate_days/' WHERE year >= year(current_date - INTERVAL 30 DAY)) FROM 's3://vent-data/serve/climate_stations.parquet'
   UNION ALL SELECT 'us_labor_data', count(*), max(fetched_at), CAST(max(date) AS VARCHAR) FROM 's3://vent-data/serve/us_labor_data.parquet'
@@ -118,8 +110,6 @@ WITH t AS (
   UNION ALL SELECT 'ipca_items', count(*), max(fetched_at), CAST(max(month) AS VARCHAR) FROM 's3://vent-data/serve/ipca_items.parquet'
   UNION ALL SELECT 'federal_debts', (SELECT count(*) FROM 's3://vent-data/serve/federal_debts.parquet'), max(fetched_at), max(quarter) FROM 's3://vent-data/serve/federal_debtors.parquet'
   UNION ALL SELECT 'federal_debtors', count(*), max(fetched_at), max(quarter) FROM 's3://vent-data/serve/federal_debtors.parquet'
-  UNION ALL SELECT 'conab_freight', count(*), max(fetched_at), CAST(max(month) AS VARCHAR) FROM 's3://vent-data/serve/conab_freight.parquet'
-  UNION ALL SELECT 'conab_stocks', count(*), max(fetched_at), CAST(max(month) AS VARCHAR) FROM 's3://vent-data/serve/conab_stocks.parquet'
   UNION ALL SELECT 'brazil_grain_trade', count(*), max(fetched_at), CAST(max(month) AS VARCHAR) FROM 's3://vent-data/serve/brazil_grain_trade.parquet'
   UNION ALL SELECT 'brazil_soy_costs', count(*), max(fetched_at), CAST(max(year) AS VARCHAR) FROM 's3://vent-data/serve/brazil_soy_costs.parquet'
   UNION ALL SELECT 'us_grain_sales', count(*), max(fetched_at), CAST(max(week_ending) AS VARCHAR) FROM 's3://vent-data/serve/us_grain_sales.parquet'
@@ -219,12 +209,6 @@ meta AS (
     ('usgs_minerals', 'minerals/world, minerals/country', 'USGS Mineral Commodity Summaries', 'public domain', 'monthly'),
     ('usda_psd', 'farm/world', 'USDA PSD', 'public domain', 'weekly'),
     ('cftc_positions', 'futures/positions', 'CFTC Commitments of Traders', 'public domain', 'weekly'),
-    ('conab_prices_weekly', 'farm/city_prices', 'Conab', 'non-profit, credit', 'daily'),
-    ('conab_prices_monthly', 'farm/prices', 'Conab', 'non-profit, credit', 'daily'),
-    ('conab_crops', 'farm/crops', 'Conab', 'non-profit, credit', 'daily'),
-    ('conab_crop_surveys', '(SQL only)', 'Conab', 'non-profit, credit', 'daily'),
-    ('conab_sugarcane', 'farm/sugarcane', 'Conab', 'non-profit, credit', 'daily'),
-    ('conab_supply', 'farm/supply', 'Conab', 'non-profit, credit', 'daily'),
     ('trade_monthly', 'trade/partners, trade/top, trade/states', 'MDIC, Comex Stat', 'open data', 'monthly'),
     ('trade_products', 'trade/price, trade/find_product', 'MDIC, Comex Stat', 'open data', 'monthly'),
     ('trade_states', 'trade/balance', 'MDIC, Comex Stat', 'open data', 'monthly'),
@@ -242,8 +226,6 @@ meta AS (
     ('us_recalls', 'us/recalls', 'openFDA', 'CC0', 'weekly'),
     ('wdi_data', 'world/indicator, world/country, world/find_indicator', 'World Bank WDI', 'CC BY 4.0', 'weekly'),
     ('ecb_fx', 'world/exchange', 'European Central Bank', 'free with the ECB credited', 'business days'),
-    ('fao_production', 'world/farm', 'FAO FAOSTAT', 'CC BY 4.0', 'monthly'),
-    ('fao_prices', '(SQL only)', 'FAO FAOSTAT', 'CC BY 4.0', 'monthly'),
     ('weather_station_days', 'weather/station_days, weather/stations', 'NOAA NCEI (GHCNh)', 'public domain', 'twice a week'),
     ('climate_days', '(SQL only)', 'NOAA NCEI (GHCN-Daily)', 'public domain', 'twice a week'),
     ('us_labor_data', 'us/inflation, us/jobs, us/state_jobs', 'US Bureau of Labor Statistics', 'public domain', 'business days'),
@@ -270,8 +252,6 @@ meta AS (
     ('ipca_items', 'brazil/ipca_items', 'IBGE, SIDRA', 'open data', 'monthly'),
     ('federal_debts', 'companies/federal_debts', 'PGFN, dívida ativa', 'open data', 'quarterly'),
     ('federal_debtors', 'companies/federal_debts_check, companies/top_federal_debtors', 'PGFN, dívida ativa', 'open data', 'quarterly'),
-    ('conab_freight', 'grains/freight', 'Conab', 'non-profit, credit', 'daily'),
-    ('conab_stocks', '(SQL only)', 'Conab', 'non-profit, credit', 'daily'),
     ('brazil_grain_trade', 'grains/trade, grains/overview', 'MDIC, Comex Stat', 'open data', 'twice a week'),
     ('brazil_soy_costs', 'grains/soy_costs', 'USDA, AMS', 'public domain', 'quarterly'),
     ('us_grain_sales', 'grains/us_sales, grains/overview', 'USDA, FAS', 'public domain', 'weekly'),

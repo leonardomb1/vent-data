@@ -379,12 +379,6 @@
   "schedule": "0 43 7 12 * *"
  },
  {
-  "job": "load_conab",
-  "pipeline": "conab",
-  "summary": "Conab: farm prices (merge), crops, sugarcane and supply (replace).",
-  "schedule": "0 11 13 * * *"
- },
- {
   "job": "load_grains",
   "pipeline": "grains",
   "summary": "USDA and MDIC: US grain sales, cargoes and prices, Brazil's grain trade and soy costs (replace).",
@@ -501,14 +495,6 @@
   "pipeline": "ecb_fx",
   "summary": "European Central Bank: euro reference rates (replace).",
   "schedule": "0 44 12 * * 1-5"
- },
- {
-  "job": "load_faostat",
-  "pipeline": "faostat",
-  "fetch": "faostat",
-  "summary": "FAO: farm production and producer prices of every country (replace).",
-  "schedule": "0 19 5 9 * *",
-  "tag": "heavy"
  },
  {
   "job": "load_weather_stations",

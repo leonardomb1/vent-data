@@ -58,12 +58,6 @@ LOAD INTO 's3://vent-data/serve/anp_biofuels.parquet' REPLACE AS SELECT * FROM '
 LOAD INTO 's3://vent-data/serve/ember_electricity.parquet' REPLACE AS SELECT * FROM 's3://vent-data/lake/ember_electricity/' ORDER BY area, source, month;
 LOAD INTO 's3://vent-data/serve/usda_psd.parquet' REPLACE AS SELECT * FROM 's3://vent-data/lake/usda_psd/' ORDER BY commodity, country, market_year, measure;
 LOAD INTO 's3://vent-data/serve/cftc_positions.parquet' REPLACE AS SELECT * FROM 's3://vent-data/lake/cftc_positions/' ORDER BY commodity, contract_code, date;
-LOAD INTO 's3://vent-data/serve/conab_prices_weekly.parquet' REPLACE AS SELECT * FROM 's3://vent-data/lake/conab_prices_weekly/' ORDER BY product, municipality_id, level, week_start;
-LOAD INTO 's3://vent-data/serve/conab_prices_monthly.parquet' REPLACE AS SELECT * FROM 's3://vent-data/lake/conab_prices_monthly/' ORDER BY product, uf, level, month;
-LOAD INTO 's3://vent-data/serve/conab_crops.parquet' REPLACE AS SELECT * FROM 's3://vent-data/lake/conab_crops/' ORDER BY product, uf, crop_year, harvest;
-LOAD INTO 's3://vent-data/serve/conab_crop_surveys.parquet' REPLACE AS SELECT * FROM 's3://vent-data/lake/conab_crop_surveys/' ORDER BY product, uf, crop_year, harvest, survey;
-LOAD INTO 's3://vent-data/serve/conab_sugarcane.parquet' REPLACE AS SELECT * FROM 's3://vent-data/lake/conab_sugarcane/' ORDER BY uf, crop_year;
-LOAD INTO 's3://vent-data/serve/conab_supply.parquet' REPLACE AS SELECT * FROM 's3://vent-data/lake/conab_supply/' ORDER BY product, crop_year;
 LOAD INTO 's3://vent-data/serve/us_home_prices.parquet' REPLACE AS SELECT * FROM 's3://vent-data/lake/us_home_prices/' ORDER BY level, place, kind, sales, frequency, date;
 LOAD INTO 's3://vent-data/serve/us_population.parquet' REPLACE AS SELECT * FROM 's3://vent-data/lake/us_population/' ORDER BY level, fips, year;
 LOAD INTO 's3://vent-data/serve/us_banks.parquet' REPLACE AS SELECT * FROM 's3://vent-data/lake/us_banks/' ORDER BY cert;
