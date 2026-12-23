@@ -133,6 +133,11 @@ WITH t AS (
   UNION ALL SELECT 'sp_tender_offers', (SELECT count(*) FROM 's3://vent-data/serve/sp_tender_offers/'), max(fetched_at), CAST(max(year) AS VARCHAR) FROM 's3://vent-data/serve/sp_bidders.parquet'
   UNION ALL SELECT 'sp_contracts', count(*), max(fetched_at), CAST(max(year) AS VARCHAR) FROM 's3://vent-data/serve/sp_contracts/'
   UNION ALL SELECT 'sp_bidders', count(*), max(fetched_at), CAST(max(year) AS VARCHAR) FROM 's3://vent-data/serve/sp_bidders.parquet'
+  UNION ALL SELECT 'city_activity_use', count(*), max(fetched_at), '2024-05-17' FROM 's3://vent-data/serve/city_activity_use.parquet'
+  UNION ALL SELECT 'city_zone_rules', count(*), max(fetched_at), '2022-12-05' FROM 's3://vent-data/serve/city_zone_rules.parquet'
+  UNION ALL SELECT 'city_service_tax', count(*), max(fetched_at), '2025-09-10' FROM 's3://vent-data/serve/city_service_tax.parquet'
+  UNION ALL SELECT 'city_fees', count(*), max(fetched_at), CAST(max(year) AS VARCHAR) FROM 's3://vent-data/serve/city_fees.parquet'
+  UNION ALL SELECT 'city_tax_breaks', count(*), max(fetched_at), '2024-03-21' FROM 's3://vent-data/serve/city_tax_breaks.parquet'
 ),
 meta AS (
   SELECT * FROM (VALUES
@@ -262,7 +267,12 @@ meta AS (
     ('sp_city_income', 'cities/[municipality_id]/income', 'TCE-SP', 'open data', 'weekly'),
     ('sp_tender_offers', 'contracts/sp_prices', 'TCE-SP', 'open data', 'yearly'),
     ('sp_contracts', 'cities/[municipality_id]/contracts', 'TCE-SP', 'open data', 'yearly'),
-    ('sp_bidders', 'contracts/sp_bidder', 'TCE-SP', 'open data', 'yearly')
+    ('sp_bidders', 'contracts/sp_bidder', 'TCE-SP', 'open data', 'yearly'),
+    ('city_activity_use', 'cities/[municipality_id]/business_costs', 'City of Indaiatuba', 'public law', 'by hand'),
+    ('city_zone_rules', 'cities/[municipality_id]/zone', 'City of Indaiatuba', 'public law', 'by hand'),
+    ('city_service_tax', 'cities/[municipality_id]/business_costs', 'City of Indaiatuba', 'public law', 'by hand'),
+    ('city_fees', 'cities/[municipality_id]/business_costs', 'City of Indaiatuba', 'public law', 'by hand'),
+    ('city_tax_breaks', 'cities/[municipality_id]/tax_breaks', 'City of Indaiatuba', 'public law', 'by hand')
   ) AS m(tbl, endpoints, publisher, terms, refresh)
 )
 SELECT t.tbl AS table_name, m.endpoints, t.n AS rows, t.latest AS data_reaches,

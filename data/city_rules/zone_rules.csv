@@ -1,0 +1,13 @@
+municipality_id,zone,about,uses,max_floor_area_ratio,min_lot_m2,min_frontage_m,max_covered_pct,min_permeable_pct,business_parking,note,law
+3520509,ZRU,Low-density area among green and rural land,uR nR1,1,1000,20,50,30,1 space per 60 m2 built,,Lei Complementar 93/2022
+3520509,ZR1,Homes at medium density,uR nR1 nR2 nR3,1.2,150,7,70,15,1 space per 60 m2 built,,Lei Complementar 93/2022
+3520509,ZR2,Homes at medium and low density,uR nR1 nR2,1,200,8,70,15,1 space per 60 m2 built,,Lei Complementar 93/2022
+3520509,ZR3,Homes at low density,uR,1,300,10,60,15,,No business class is allowed but artisans working at home (Art. 12),Lei Complementar 93/2022
+3520509,ZR4,"Homes at very low density, at the city's edge",uR,1,500,10,60,20,,No business class is allowed but artisans working at home (Art. 12),Lei Complementar 93/2022
+3520509,ZEIS,Social housing,uR nR1 nR2 nR3,1.2,150,7,70,15,1 space per 60 m2 built,,Lei Complementar 93/2022
+3520509,ZDU,Consolidated city: mixed uses at medium density,uR nR1 nR2 nR3,3,150,7,70,15,1 space per 60 m2 built,"A lot over 10,000 m2 must open part of its ground floor to the public, one over 5,000 m2 have an active front",Lei Complementar 93/2022
+3520509,ZDE,"Industrial zone: industry, logistics and other businesses, no homes",uR nR1 nR2 nR3 nR4 nR5 nR6,1.5,360,12,60,15,1 space per 200 m2 built,70% covered on lots over 750 m2; nR4 to nR6 need an access area for trucks; the one zone where a transport fleet may be kept (Art. 11),Lei Complementar 93/2022
+3520509,ZIA,"Parks, river banks and other areas of environmental interest",,,,,,,,"Public works, leisure, environmental education and conservation only",Lei Complementar 93/2022
+3520509,ZEU1,Lots fronting the main axes,uR nR1 nR2 nR3,4,,,,,1 space per 60 m2 built,The other limits are the zone's underneath,Lei Complementar 93/2022
+3520509,ZEU2,Lots fronting arterial and collector roads south of the SP-075,uR nR1 nR2 nR3,1.5,,,,,1 space per 60 m2 built,The other limits are the zone's underneath,Lei Complementar 93/2022
+3520509,ZEU3,Lots fronting other axes,uR nR1 nR2,1.5,,,,,1 space per 60 m2 built,The other limits are the zone's underneath,Lei Complementar 93/2022
