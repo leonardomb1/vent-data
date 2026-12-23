@@ -4,7 +4,8 @@
 --   city_finances    one row per city or state and year, the lines people ask for
 -- In city_finances revenue is what is left after what is passed on by law
 -- (FUNDEB, the cities' share of state taxes), and moves between two arms of the
--- same government are left out of revenue and spending. Spending is what was
+-- same government are left out of revenue and spending. Own taxes have overdue tax,
+-- fines and interest in them, which until 2017 were accounts apart. Spending is what was
 -- committed, `spent_brl`, and what was paid, `paid_brl`; the purposes and kinds are
 -- committed. `people` is the health ministry's estimate for the year, as the one the
 -- Treasury gives is years old. A body that has not reported a year has no row, and what it reports is
@@ -29,7 +30,7 @@ FOR EACH ROW OF (SELECT y FROM (SELECT $years AS all_years FROM RANGE(1)) x CROS
   ORDER BY body_id, part, stage, account_code;
   LOAD INTO 's3://vent-data/lake/city_finances/${year}.parquet' REPLACE AS
   WITH p AS (
-    SELECT a.id, CAST(a.people AS BIGINT) AS people, a.part, a.stage, a.account,
+    SELECT a.id, CAST(a.people AS BIGINT) AS people, a.part, a.stage, a.account, substr(a.account_code, 1, 12) AS long_code,
            CASE WHEN a.part IN ('revenue', 'balance') THEN substr(a.account_code, 1, 9) ELSE substr(a.account_code, 1, 7) END AS code,
            CASE WHEN a.stage LIKE 'less %' THEN -abs(CAST(a.brl AS DOUBLE)) ELSE CAST(a.brl AS DOUBLE) END AS brl
     FROM (SELECT * FROM '${dir}/${year}.csv' WITH (format = 'csv', delimiter = ';', all_varchar = true)) a
@@ -37,7 +38,7 @@ FOR EACH ROW OF (SELECT y FROM (SELECT $years AS all_years FROM RANGE(1)) x CROS
   )
   SELECT CAST($year AS INT) AS year, id, max(people) AS people,
          sum(CASE WHEN part = 'revenue' AND code IN ('RO1.0.0.0', 'RO2.0.0.0') THEN brl END) AS revenue_brl,
-         sum(CASE WHEN part = 'revenue' AND code = 'RO1.1.0.0' THEN brl END) AS own_taxes_brl,
+         sum(CASE WHEN part = 'revenue' AND (code = 'RO1.1.0.0' OR (CAST($year AS INT) < 2018 AND long_code IN ('RO1.9.1.1.00', 'RO1.9.1.3.00', 'RO1.9.3.1.00'))) THEN brl END) AS own_taxes_brl,
          sum(CASE WHEN part = 'revenue' AND code = 'RO1.7.0.0' THEN brl END) AS transfers_brl,
          sum(CASE WHEN part = 'spending by purpose' AND stage = 'committed' AND account LIKE 'Despesas%Exceto%' THEN brl END) AS spent_brl,
          sum(CASE WHEN part = 'spending by purpose' AND stage = 'paid' AND account LIKE 'Despesas%Exceto%' THEN brl END) AS paid_brl,
