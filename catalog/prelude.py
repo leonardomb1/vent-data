@@ -3,7 +3,8 @@ one view per serving snapshot (`LOAD INTO 's3://vent-data/serve/<t>.parquet'`
 in pipelines/), named as the table, its comment the catalog's title, source and
 licence (a snapshot kept as one file a year is a folder), so a caller of /v1/sql/tables and the MCP `sql` tool knows what each
 table is and how it may use it. Tables whose dataset is not `live` in
-catalog/datasets.csv are left out. Run with python3 -I from anywhere; the first
+catalog/datasets.csv are left out; those in catalog/materialized.txt are
+materialized views, which vent keeps copied on its disk (`--store`). Run with python3 -I from anywhere; the first
 argument is the file to write."""
 
 import csv
@@ -24,6 +25,7 @@ dataset_of = {
 extra = {
     "sources": "Where every table here comes from: its source, licence and refresh.",
 }
+heavy = {l.strip() for l in (here / "materialized.txt").read_text().splitlines() if l.strip() and not l.startswith("#")}
 tables = sorted({m for p in (root / "pipelines").glob("*.sql")
                  for m in re.findall(r"LOAD INTO 's3://vent-data/serve/([a-z_]+)(?:\.parquet|/)", p.read_text())})
 folders = {m for p in (root / "pipelines").glob("*.sql") for m in re.findall(r"LOAD INTO 's3://vent-data/serve/([a-z_]+)/", p.read_text())}
@@ -39,9 +41,14 @@ for t in tables:
         if t != dataset_of.get(t, t):
             doc = f"{t.replace('cvm_', 'CVM ').replace('_', ' ')}: {doc}"
     lines.append(f"-- {doc}")
-    lines.append(f"CREATE VIEW {t} AS SELECT * FROM 's3://vent-data/serve/{t}{'/' if t in folders else '.parquet'}';")
+    kind = "MATERIALIZED VIEW" if t in heavy else "VIEW"
+    every = " REFRESH EVERY 1 MINUTE" if t in heavy else ""
+    lines.append(f"CREATE {kind} {t}{every} AS SELECT * FROM 's3://vent-data/serve/{t}{'/' if t in folders else '.parquet'}';")
     lines.append("")
 out = pathlib.Path(sys.argv[1])
 out.parent.mkdir(parents=True, exist_ok=True)
 out.write_text("\n".join(lines))
-print(f"{sum(1 for l in lines if l.startswith('CREATE VIEW'))} views -> {out}")
+made = [l for l in lines if l.startswith("CREATE ")]
+print(f"{len(made)} views, {sum(' MATERIALIZED ' in l for l in made)} of them materialized -> {out}")
+if unknown := heavy - {l.split(" VIEW ")[1].split()[0] for l in made}:
+    sys.exit(f"catalog/materialized.txt names no live table: {', '.join(sorted(unknown))}")
