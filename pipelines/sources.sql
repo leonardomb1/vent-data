@@ -158,6 +158,11 @@ WITH t AS (
   UNION ALL SELECT 'france_fuel_prices', count(*), max(fetched_at), CAST(max(updated) AS VARCHAR) FROM 's3://vent-data/serve/france_fuel_prices.parquet'
   UNION ALL SELECT 'france_fuel_history', count(*), max(fetched_at), CAST(max(month) AS VARCHAR) FROM 's3://vent-data/serve/france_fuel_history.parquet'
   UNION ALL SELECT 'france_power', count(*), max(fetched_at), CAST(max(date) AS VARCHAR) FROM 's3://vent-data/serve/france_power.parquet'
+  UNION ALL SELECT 'germany_power_units', count(*), max(fetched_at), CAST(max(as_of) AS VARCHAR) FROM 's3://vent-data/serve/germany_power_units.parquet'
+  UNION ALL SELECT 'germany_power_by_municipality', count(*), max(fetched_at), CAST(max(as_of) AS VARCHAR) FROM 's3://vent-data/serve/germany_power_by_municipality.parquet'
+  UNION ALL SELECT 'germany_power', count(*), max(fetched_at), CAST(max(time_utc) AS VARCHAR) FROM 's3://vent-data/serve/germany_power.parquet'
+  UNION ALL SELECT 'germany_road_accidents', count(*), max(fetched_at), CAST(max(month) AS VARCHAR) FROM 's3://vent-data/serve/germany_road_accidents.parquet'
+  UNION ALL SELECT 'germany_weather', count(*), max(fetched_at), CAST(max(month) AS VARCHAR) FROM 's3://vent-data/serve/germany_weather.parquet'
 ),
 meta AS (
   SELECT * FROM (VALUES
@@ -312,7 +317,12 @@ meta AS (
     ('france_public_contracts', 'france/contracts, france/contract_winners, france/company', 'decp.info', 'Licence Ouverte 2.0', 'daily'),
     ('france_fuel_prices', 'france/fuel', 'Ministry of the Economy of France', 'Licence Ouverte', 'three times a day'),
     ('france_fuel_history', 'france/fuel_history', 'Ministry of the Economy of France', 'Licence Ouverte', 'three times a day'),
-    ('france_power', 'france/power_now, france/power_mix', 'RTE', 'Licence Ouverte 2.0', 'every three hours')
+    ('france_power', 'france/power_now, france/power_mix', 'RTE', 'Licence Ouverte 2.0', 'every three hours'),
+    ('germany_power_units', 'germany/power_plants', 'Bundesnetzagentur', 'Data licence Germany 2.0', 'weekly'),
+    ('germany_power_by_municipality', 'germany/power_municipality, germany/power_growth', 'Bundesnetzagentur', 'Data licence Germany 2.0', 'weekly'),
+    ('germany_power', 'germany/power_now, germany/power_mix', 'Bundesnetzagentur, SMARD', 'CC BY 4.0', 'every three hours'),
+    ('germany_road_accidents', 'germany/accidents, germany/accidents_near', 'Statistische Ämter des Bundes und der Länder', 'Data licence Germany 2.0', 'yearly'),
+    ('germany_weather', 'germany/weather', 'Deutscher Wetterdienst', 'CC BY 4.0', 'monthly')
   ) AS m(tbl, endpoints, publisher, terms, refresh)
 )
 SELECT t.tbl AS table_name, m.endpoints, t.n AS rows, t.latest AS data_reaches,

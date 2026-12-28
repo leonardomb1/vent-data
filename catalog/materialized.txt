@@ -45,6 +45,8 @@ france_companies
 france_establishments
 france_property_sales
 france_public_contracts
+germany_power_units
+germany_road_accidents
 jobs_stock
 jobs_stock_city
 mcmv_financing

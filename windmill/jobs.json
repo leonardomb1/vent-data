@@ -762,6 +762,38 @@
   "tag": "heavy"
  },
  {
+  "job": "load_germany_power_units",
+  "pipeline": "germany_power_units",
+  "fetch": "germany_power_units",
+  "summary": "Germany's register of power plants, solar roofs and batteries (replace).",
+  "schedule": "0 13 0 * * 7",
+  "tag": "heavy"
+ },
+ {
+  "job": "load_germany_power",
+  "pipeline": "germany_power",
+  "fetch": "germany_power",
+  "summary": "Germany's power by hour, SMARD, the last three weeks (upsert by week).",
+  "schedule": "0 47 1-22/3 * * *",
+  "tag": "heavy"
+ },
+ {
+  "job": "load_germany_road_accidents",
+  "pipeline": "germany_road_accidents",
+  "fetch": "germany_road_accidents",
+  "summary": "Germany's Accident Atlas, all years (replace).",
+  "schedule": "0 24 3 13 7,8,9 *",
+  "tag": "heavy"
+ },
+ {
+  "job": "load_germany_weather",
+  "pipeline": "germany_weather",
+  "fetch": "germany_weather",
+  "summary": "DWD: each German state's weather by month (replace).",
+  "schedule": "0 34 3 3,8 * *",
+  "tag": "heavy"
+ },
+ {
   "job": "maintain",
   "pipeline": "maintain",
   "summary": "Daily upkeep of the vent-data lake: compaction and vacuum of every table.",
