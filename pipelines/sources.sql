@@ -163,6 +163,9 @@ WITH t AS (
   UNION ALL SELECT 'germany_power', count(*), max(fetched_at), CAST(max(time_utc) AS VARCHAR) FROM 's3://vent-data/serve/germany_power.parquet'
   UNION ALL SELECT 'germany_road_accidents', count(*), max(fetched_at), CAST(max(month) AS VARCHAR) FROM 's3://vent-data/serve/germany_road_accidents.parquet'
   UNION ALL SELECT 'germany_weather', count(*), max(fetched_at), CAST(max(month) AS VARCHAR) FROM 's3://vent-data/serve/germany_weather.parquet'
+  UNION ALL SELECT 'spain_data', count(*), max(fetched_at), CAST(max(date) AS VARCHAR) FROM 's3://vent-data/serve/spain_data.parquet'
+  UNION ALL SELECT 'spain_fuel_prices', count(*), max(fetched_at), CAST(max(listed_at) AS VARCHAR) FROM 's3://vent-data/serve/spain_fuel_prices.parquet'
+  UNION ALL SELECT 'spain_fuel_history', count(*), max(fetched_at), CAST(max(date) AS VARCHAR) FROM 's3://vent-data/serve/spain_fuel_history.parquet'
 ),
 meta AS (
   SELECT * FROM (VALUES
@@ -322,7 +325,10 @@ meta AS (
     ('germany_power_by_municipality', 'germany/power_municipality, germany/power_growth', 'Bundesnetzagentur', 'Data licence Germany 2.0', 'weekly'),
     ('germany_power', 'germany/power_now, germany/power_mix', 'Bundesnetzagentur, SMARD', 'CC BY 4.0', 'every three hours'),
     ('germany_road_accidents', 'germany/accidents, germany/accidents_near', 'Statistische Ämter des Bundes und der Länder', 'Data licence Germany 2.0', 'yearly'),
-    ('germany_weather', 'germany/weather', 'Deutscher Wetterdienst', 'CC BY 4.0', 'monthly')
+    ('germany_weather', 'germany/weather', 'Deutscher Wetterdienst', 'CC BY 4.0', 'monthly'),
+    ('spain_data', 'spain/find_series, spain/series, spain/compare, spain/municipality', 'INE', 'CC BY 4.0', 'business days'),
+    ('spain_fuel_prices', 'spain/fuel', 'Ministerio para la Transición Ecológica', 'reuse with credit', 'four times a day'),
+    ('spain_fuel_history', 'spain/fuel_history', 'Ministerio para la Transición Ecológica', 'reuse with credit', 'monthly')
   ) AS m(tbl, endpoints, publisher, terms, refresh)
 )
 SELECT t.tbl AS table_name, m.endpoints, t.n AS rows, t.latest AS data_reaches,

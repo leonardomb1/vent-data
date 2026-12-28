@@ -794,6 +794,22 @@
   "tag": "heavy"
  },
  {
+  "job": "load_spain_statistics",
+  "pipeline": "spain_statistics",
+  "fetch": "spain_statistics",
+  "summary": "Spain's statistics institute: 16 tables (replace).",
+  "schedule": "0 9 8 * * 1-5",
+  "tag": "heavy"
+ },
+ {
+  "job": "load_spain_fuel",
+  "pipeline": "spain_fuel",
+  "fetch": "spain_fuel",
+  "summary": "Spain: fuel prices by station now, and by province each month (replace, upsert by month).",
+  "schedule": "0 28 4,10,16,22 * * *",
+  "tag": "heavy"
+ },
+ {
   "job": "maintain",
   "pipeline": "maintain",
   "summary": "Daily upkeep of the vent-data lake: compaction and vacuum of every table.",
