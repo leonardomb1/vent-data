@@ -1,5 +1,6 @@
 /** What France's stations charge: the feed of now, and the year's file of every
- * change (FRANCE_FUEL_YEARS=2007..2025 loads other years), which is read here as the
+ * change (FRANCE_FUEL_YEARS=2007..2025 loads other years; in January last year's
+ * too, and the new one once it is there), which is read here as the
  * year is one XML of hundreds of megabytes. */
 async function prepare(): Promise<{ params: Record<string, string>; clean: string[] }> {
   const dir = `/tmp/vent_data_france_fuel_${process.pid}`;
@@ -29,16 +30,19 @@ async function prepare(): Promise<{ params: Record<string, string>; clean: strin
       now.push([at(head, "id"), at(head, "cp"), at(head, "pop"), at(head, "latitude"), at(head, "longitude"), q(body.match(/<adresse>([^<]*)/)?.[1] ?? ""), q(body.match(/<ville>([^<]*)/)?.[1] ?? ""), /automate-24-24="1"/.test(body), m[1], m[2].replace("T", " "), m[3]].join(","));
   if (now.length < 20_000) throw new Error(`${now.length} prices in the feed, 30,000 expected`);
   await Bun.write(`${dir}/now.csv`, now.join("\n") + "\n");
-  const [first, last = first] = (process.env.FRANCE_FUEL_YEARS ?? new Date().toISOString().slice(0, 4)).split("..");
+  const today = new Date(), january = today.getUTCMonth() === 0, year = today.getUTCFullYear();
+  const [first, last = first] = (process.env.FRANCE_FUEL_YEARS ?? (january ? `${year - 1}..${year}` : `${year}`)).split("..");
   const years: string[] = [];
   for (let y = Number(first); y <= Number(last); y++) {
+    if (january && y === year && !(await fetch(`${base}/annee/${y}`, { signal: AbortSignal.timeout(120_000) })).headers.get("content-type")?.includes("zip")) continue; // a year not there is a page
     const out = Bun.file(`${dir}/${y}.csv`).writer({ highWaterMark: 1 << 22 });
     out.write("station,postal_code,fuel,updated,price\n");
     let n = 0;
     for (const [head, body] of stations(await unpack(`annee/${y}`, "year")))
       for (const m of body.matchAll(PRICE)) { out.write(`${at(head, "id")},${at(head, "cp")},${m[1]},${m[2].replace("T", " ")},${m[3]}\n`); n++; }
     await out.end();
-    if (n < 5000 && new Date().getUTCMonth() > 0) throw new Error(`${y}: ${n} prices only`);
+    if (n === 0 && january && y === year) continue;
+    if (n < 5000 && !(january && y === year)) throw new Error(`${y}: ${n} prices only`);
     years.push(String(y));
     console.error(`${y}: ${n} prices`);
   }
