@@ -141,6 +141,15 @@ WITH t AS (
   UNION ALL SELECT 'gravitational_waves', count(*), max(fetched_at), CAST(max(heard_at) AS VARCHAR) FROM 's3://vent-data/serve/gravitational_waves.parquet'
   UNION ALL SELECT 'deep_sky', count(*), max(fetched_at), CAST(max(CAST(fetched_at AS DATE)) AS VARCHAR) FROM 's3://vent-data/serve/deep_sky.parquet'
   UNION ALL SELECT 'stars', count(*), max(fetched_at), CAST(max(CAST(fetched_at AS DATE)) AS VARCHAR) FROM 's3://vent-data/serve/stars.parquet'
+  UNION ALL SELECT 'eurostat_data', (SELECT count(*) FROM 's3://vent-data/serve/eurostat_data/'), max(fetched_at), CAST(max(updated) AS VARCHAR) FROM 's3://vent-data/serve/eurostat_series.parquet'
+  UNION ALL SELECT 'eu_tenders', count(*), max(fetched_at), CAST(max(published) AS VARCHAR) FROM 's3://vent-data/serve/eu_tenders/'
+  UNION ALL SELECT 'eu_awards', count(*), max(fetched_at), CAST(max(published) AS VARCHAR) FROM 's3://vent-data/serve/eu_awards/'
+  UNION ALL SELECT 'norway_companies', count(*), max(fetched_at), CAST(max(registered) AS VARCHAR) FROM 's3://vent-data/serve/norway_companies.parquet'
+  UNION ALL SELECT 'norway_workplaces', count(*), max(fetched_at), CAST(max(CAST(fetched_at AS DATE)) AS VARCHAR) FROM 's3://vent-data/serve/norway_workplaces.parquet'
+  UNION ALL SELECT 'norway_data', (SELECT count(*) FROM 's3://vent-data/serve/norway_data.parquet'), max(fetched_at), CAST(max(updated) AS VARCHAR) FROM 's3://vent-data/serve/norway_series.parquet'
+  UNION ALL SELECT 'norway_oil_production', count(*), max(fetched_at), CAST(max(month) AS VARCHAR) FROM 's3://vent-data/serve/norway_oil_production.parquet'
+  UNION ALL SELECT 'norway_oil_wells', count(*), max(fetched_at), CAST(max(started) AS VARCHAR) FROM 's3://vent-data/serve/norway_oil_wells.parquet'
+  UNION ALL SELECT 'norway_reservoirs', count(*), max(fetched_at), CAST(max(date) AS VARCHAR) FROM 's3://vent-data/serve/norway_reservoirs.parquet'
 ),
 meta AS (
   SELECT * FROM (VALUES
@@ -278,7 +287,16 @@ meta AS (
     ('eclipses', 'sky/eclipses', 'NASA GSFC, F. Espenak', 'free with credit', 'monthly'),
     ('gravitational_waves', 'sky/gravitational_waves', 'GWOSC', 'CC BY 4.0', 'monthly'),
     ('deep_sky', 'sky/deep_sky, sky/above', 'OpenNGC', 'CC BY-SA 4.0', 'monthly'),
-    ('stars', 'sky/stars, sky/above', 'HYG database', 'CC BY-SA 4.0', 'by hand')
+    ('stars', 'sky/stars, sky/above', 'HYG database', 'CC BY-SA 4.0', 'by hand'),
+    ('eurostat_data', 'europe/countries, europe/inflation, europe/energy_prices, europe/regions, europe/compare, europe/series', 'Eurostat', 'reuse with credit', 'business days'),
+    ('eu_tenders', 'europe/open_tenders', 'TED', 'reuse with credit', 'business days'),
+    ('eu_awards', 'europe/contract_winners, europe/company_contracts, europe/tender_competition, norway/company', 'TED', 'reuse with credit', 'business days'),
+    ('norway_companies', 'norway/companies, norway/company', 'Brønnøysundregistrene', 'NLOD 2.0', 'daily'),
+    ('norway_workplaces', 'norway/activity, norway/company', 'Brønnøysundregistrene', 'NLOD 2.0', 'daily'),
+    ('norway_data', 'norway/find_series, norway/series', 'Statistics Norway', 'CC BY 4.0', 'business days'),
+    ('norway_oil_production', 'norway/oil_production, norway/oil_fields', 'Norwegian Offshore Directorate', 'NLOD', 'weekly'),
+    ('norway_oil_wells', '', 'Norwegian Offshore Directorate', 'NLOD', 'weekly'),
+    ('norway_reservoirs', 'norway/reservoirs', 'NVE', 'NLOD', 'weekly')
   ) AS m(tbl, endpoints, publisher, terms, refresh)
 )
 SELECT t.tbl AS table_name, m.endpoints, t.n AS rows, t.latest AS data_reaches,

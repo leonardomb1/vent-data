@@ -1,7 +1,7 @@
 # The tables vent keeps copied on its disk, one a line; catalog/prelude.py reads it.
 # In: what an endpoint of a second or more over R2 reads, the small tables it joins
 # as well, or it would still wait on R2; and any table of 100 MB or more, which a
-# caller's SQL may read whole. The rest are quick as they are. Last chosen 2026-12-25.
+# caller's SQL may read whole. The rest are quick as they are. Last chosen 2026-12-28.
 anp_fuel_sales
 arbovirus_city
 bcb_series
@@ -33,7 +33,11 @@ ecb_fx
 eia_data
 eia_series
 estban_real_estate
+eu_awards
+eu_tenders
 eu_trade
+eurostat_data
+eurostat_places
 federal_debtors
 federal_debts
 fires
@@ -43,6 +47,8 @@ mcmv_financing
 mcmv_projects
 municipal_economy
 municipalities
+norway_companies
+norway_workplaces
 ons_load
 ons_plant_days
 ons_plant_hours

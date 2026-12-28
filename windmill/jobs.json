@@ -682,6 +682,46 @@
   "schedule": "0 37 11 5 * *"
  },
  {
+  "job": "load_eurostat",
+  "pipeline": "eurostat",
+  "fetch": "eurostat",
+  "summary": "Eurostat: 28 datasets of Europe's countries and regions (replace).",
+  "schedule": "0 33 7 * * 1-5",
+  "tag": "heavy"
+ },
+ {
+  "job": "load_eu_tenders",
+  "pipeline": "eu_tenders",
+  "fetch": "eu_tenders",
+  "summary": "TED: Europe's public tenders and who won them, the last six issues (upsert by day).",
+  "schedule": "0 41 5 * * 1-5",
+  "tag": "heavy"
+ },
+ {
+  "job": "load_norway_companies",
+  "pipeline": "norway_companies",
+  "fetch": "norway_companies",
+  "summary": "Norway's company register and workplaces (replace).",
+  "schedule": "0 52 3 * * 2-6",
+  "tag": "heavy"
+ },
+ {
+  "job": "load_norway_statistics",
+  "pipeline": "norway_statistics",
+  "fetch": "norway_statistics",
+  "summary": "Statistics Norway: prices, homes, people, work, pay, power, fish (replace).",
+  "schedule": "0 19 6 * * 1-5",
+  "tag": "heavy"
+ },
+ {
+  "job": "load_norway_petroleum",
+  "pipeline": "norway_petroleum",
+  "fetch": "norway_petroleum",
+  "summary": "Norway's oil and gas by field, and its reservoirs (replace).",
+  "schedule": "0 52 10 * * 3",
+  "tag": "heavy"
+ },
+ {
   "job": "maintain",
   "pipeline": "maintain",
   "summary": "Daily upkeep of the vent-data lake: compaction and vacuum of every table.",
