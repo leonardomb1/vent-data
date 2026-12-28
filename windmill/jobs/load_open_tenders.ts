@@ -16,8 +16,9 @@ async function prepare(): Promise<{ params: Record<string, string>; clean: strin
       try {
         const r = await fetch(`https://pncp.gov.br/api/consulta/v1/contratacoes/proposta?dataFinal=${until}&pagina=${page}&tamanhoPagina=50`, { signal: AbortSignal.timeout(90e3) });
         if (r.status === 204) return { data: [], totalPaginas: 0, totalRegistros: 0 };
-        if (r.ok) return await r.json();
-        why = `HTTP ${r.status}`;
+        const body = r.ok ? await r.json() : null;
+        if (Array.isArray(body?.data)) return body;
+        why = r.ok ? "an answer without tenders" : `HTTP ${r.status}`;
         if (r.status === 429) wait = 1000 * Math.max(30 * (t + 1), Number(r.headers.get("retry-after")) || 0);
       } catch (e) {
         why = String(e);
