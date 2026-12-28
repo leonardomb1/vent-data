@@ -41,12 +41,17 @@ eurostat_places
 federal_debtors
 federal_debts
 fires
+france_companies
+france_establishments
+france_property_sales
+france_public_contracts
 jobs_stock
 jobs_stock_city
 mcmv_financing
 mcmv_projects
 municipal_economy
 municipalities
+nace_activities
 norway_companies
 norway_workplaces
 ons_load

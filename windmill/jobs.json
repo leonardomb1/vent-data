@@ -722,6 +722,46 @@
   "tag": "heavy"
  },
  {
+  "job": "load_france_companies",
+  "pipeline": "france_companies",
+  "fetch": "france_companies",
+  "summary": "France's register of companies and their places, Sirene (replace).",
+  "schedule": "0 26 1 2 * *",
+  "tag": "heavy"
+ },
+ {
+  "job": "load_france_property_sales",
+  "pipeline": "france_property_sales",
+  "fetch": "france_property_sales",
+  "summary": "France: what homes and land sold for, DVF (replace by year).",
+  "schedule": "0 44 1 21 * *",
+  "tag": "heavy"
+ },
+ {
+  "job": "load_france_public_contracts",
+  "pipeline": "france_public_contracts",
+  "fetch": "france_public_contracts",
+  "summary": "France's public contracts, gathered by decp.info (replace).",
+  "schedule": "0 58 2 * * *",
+  "tag": "heavy"
+ },
+ {
+  "job": "load_france_fuel",
+  "pipeline": "france_fuel",
+  "fetch": "france_fuel",
+  "summary": "France: fuel prices by station now, by department since 2007 (replace).",
+  "schedule": "0 17 1,7,13 * * *",
+  "tag": "heavy"
+ },
+ {
+  "job": "load_france_power",
+  "pipeline": "france_power",
+  "fetch": "france_power",
+  "summary": "France's power by half-hour, RTE's eco2mix (replace).",
+  "schedule": "0 37 0-23/3 * * *",
+  "tag": "heavy"
+ },
+ {
   "job": "maintain",
   "pipeline": "maintain",
   "summary": "Daily upkeep of the vent-data lake: compaction and vacuum of every table.",

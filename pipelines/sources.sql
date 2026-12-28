@@ -150,6 +150,14 @@ WITH t AS (
   UNION ALL SELECT 'norway_oil_production', count(*), max(fetched_at), CAST(max(month) AS VARCHAR) FROM 's3://vent-data/serve/norway_oil_production.parquet'
   UNION ALL SELECT 'norway_oil_wells', count(*), max(fetched_at), CAST(max(started) AS VARCHAR) FROM 's3://vent-data/serve/norway_oil_wells.parquet'
   UNION ALL SELECT 'norway_reservoirs', count(*), max(fetched_at), CAST(max(date) AS VARCHAR) FROM 's3://vent-data/serve/norway_reservoirs.parquet'
+  UNION ALL SELECT 'france_companies', count(*), max(fetched_at), CAST(max(as_of) AS VARCHAR) FROM 's3://vent-data/serve/france_companies.parquet'
+  UNION ALL SELECT 'france_establishments', count(*), max(fetched_at), CAST(max(as_of) AS VARCHAR) FROM 's3://vent-data/serve/france_establishments.parquet'
+  UNION ALL SELECT 'nace_activities', count(*), max(fetched_at), CAST(max(version) AS VARCHAR) FROM 's3://vent-data/serve/nace_activities.parquet'
+  UNION ALL SELECT 'france_property_sales', count(*), max(fetched_at), CAST(max(date) AS VARCHAR) FROM 's3://vent-data/serve/france_property_sales/'
+  UNION ALL SELECT 'france_public_contracts', count(*), max(fetched_at), CAST(max(signed) AS VARCHAR) FROM 's3://vent-data/serve/france_public_contracts.parquet'
+  UNION ALL SELECT 'france_fuel_prices', count(*), max(fetched_at), CAST(max(updated) AS VARCHAR) FROM 's3://vent-data/serve/france_fuel_prices.parquet'
+  UNION ALL SELECT 'france_fuel_history', count(*), max(fetched_at), CAST(max(month) AS VARCHAR) FROM 's3://vent-data/serve/france_fuel_history.parquet'
+  UNION ALL SELECT 'france_power', count(*), max(fetched_at), CAST(max(date) AS VARCHAR) FROM 's3://vent-data/serve/france_power.parquet'
 ),
 meta AS (
   SELECT * FROM (VALUES
@@ -296,7 +304,15 @@ meta AS (
     ('norway_data', 'norway/find_series, norway/series', 'Statistics Norway', 'CC BY 4.0', 'business days'),
     ('norway_oil_production', 'norway/oil_production, norway/oil_fields', 'Norwegian Offshore Directorate', 'NLOD', 'weekly'),
     ('norway_oil_wells', '', 'Norwegian Offshore Directorate', 'NLOD', 'weekly'),
-    ('norway_reservoirs', 'norway/reservoirs', 'NVE', 'NLOD', 'weekly')
+    ('norway_reservoirs', 'norway/reservoirs', 'NVE', 'NLOD', 'weekly'),
+    ('france_companies', 'france/companies, france/company', 'INSEE', 'Licence Ouverte 2.0', 'monthly'),
+    ('france_establishments', 'france/activity, france/company', 'INSEE', 'Licence Ouverte 2.0', 'monthly'),
+    ('nace_activities', 'france/activity, france/companies', 'Eurostat', 'reuse with credit', 'monthly'),
+    ('france_property_sales', 'france/property_prices, france/property_by_commune', 'DGFiP, Etalab', 'Licence Ouverte 2.0', 'twice a year'),
+    ('france_public_contracts', 'france/contracts, france/contract_winners, france/company', 'decp.info', 'Licence Ouverte 2.0', 'daily'),
+    ('france_fuel_prices', 'france/fuel', 'Ministry of the Economy of France', 'Licence Ouverte', 'three times a day'),
+    ('france_fuel_history', 'france/fuel_history', 'Ministry of the Economy of France', 'Licence Ouverte', 'three times a day'),
+    ('france_power', 'france/power_now, france/power_mix', 'RTE', 'Licence Ouverte 2.0', 'every three hours')
   ) AS m(tbl, endpoints, publisher, terms, refresh)
 )
 SELECT t.tbl AS table_name, m.endpoints, t.n AS rows, t.latest AS data_reaches,
