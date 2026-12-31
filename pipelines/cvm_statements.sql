@@ -138,3 +138,10 @@ END FOR;
 LOAD INTO 's3://vent-data/serve/cvm_statements.parquet' REPLACE AS
 SELECT *, CAST(cnpj AS BIGINT) AS cnpj_id FROM 's3://vent-data/lake/cvm_statements/'
 ORDER BY cnpj_id, filing, statement, ref_date;
+
+-- One row a company, so that a search by name does not read every line filed.
+LOAD INTO 's3://vent-data/serve/cvm_companies.parquet' REPLACE AS
+SELECT cnpj, max_by(cvm_code, ref_date) AS cvm_code, max_by(company, ref_date) AS company, max(CASE WHEN filing = 'DFP' THEN ref_date END) AS latest_annual, max(CASE WHEN filing = 'ITR' THEN ref_date END) AS latest_quarterly, now() AS fetched_at
+FROM 's3://vent-data/serve/cvm_statements.parquet'
+GROUP BY cnpj
+ORDER BY company;

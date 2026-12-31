@@ -12,6 +12,7 @@ LOAD INTO 's3://vent-data/serve/cvm_fund_classes.parquet' REPLACE AS SELECT * FR
 LOAD INTO 's3://vent-data/serve/cvm_fund_class_providers.parquet' REPLACE AS SELECT * FROM 's3://vent-data/lake/cvm_fund_class_providers/';
 LOAD INTO 's3://vent-data/serve/cvm_fund_subclasses.parquet' REPLACE AS SELECT * FROM 's3://vent-data/lake/cvm_fund_subclasses/';
 LOAD INTO 's3://vent-data/serve/cvm_statements.parquet' REPLACE AS SELECT *, CAST(cnpj AS BIGINT) AS cnpj_id FROM 's3://vent-data/lake/cvm_statements/' ORDER BY cnpj_id, filing, statement, ref_date;
+LOAD INTO 's3://vent-data/serve/cvm_companies.parquet' REPLACE AS SELECT cnpj, max_by(cvm_code, ref_date) AS cvm_code, max_by(company, ref_date) AS company, max(CASE WHEN filing = 'DFP' THEN ref_date END) AS latest_annual, max(CASE WHEN filing = 'ITR' THEN ref_date END) AS latest_quarterly, now() AS fetched_at FROM 's3://vent-data/serve/cvm_statements.parquet' GROUP BY cnpj ORDER BY company;
 LOAD INTO 's3://vent-data/serve/anp_fuel_prices.parquet' REPLACE AS SELECT * FROM 's3://vent-data/lake/anp_fuel_prices/';
 LOAD INTO 's3://vent-data/serve/tesouro.parquet' REPLACE AS SELECT * FROM 's3://vent-data/lake/tesouro/';
 LOAD INTO 's3://vent-data/serve/ons_load.parquet' REPLACE AS SELECT * FROM 's3://vent-data/lake/ons_load/';
